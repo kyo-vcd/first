@@ -170,11 +170,11 @@
   }
 
   /* 장면이 다 나타난 위치로 스크롤 (장면 안 "다음" 버튼용) */
-  function scrollToScene(el) {
+  function scrollToScene(el, instant) {   // instant: 부드럽게 흐르지 않고 바로 이동
     var s = null;
     scenes.forEach(function (x) { if (x.el === el) s = x; });
     var y = window.scrollY + el.getBoundingClientRect().top + (s ? s.lead : 0) + 1;
-    window.scrollTo({ top: y, behavior: util.reducedMotion ? 'auto' : 'smooth' });
+    window.scrollTo({ top: y, behavior: util.reducedMotion || instant ? 'auto' : 'smooth' });
   }
 
   /* 진행률이 지나간 경계 수 = 현재 상태 번호 (0부터) */

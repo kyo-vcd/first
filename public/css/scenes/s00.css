@@ -3,7 +3,7 @@
    방식: 상태 단계형 + 클릭(시작하기)
    부모 영역 : .scene-00          고정 화면 : .scene-00 > .sticky-screen
    상태      : 0 동전 하나 → is-step-1 첫 문장 → is-step-2 "작은 동전 하나." → is-step-3 국경 · 시작하기
-               .is-go (시작하기 클릭) 동전이 투입구로, SCENE 01 수조가 아래에서 그려진 뒤 SCENE 01로 이동
+               시작하기 클릭 → 바로 SCENE 01로 이동
    ========================================================= */
 
 .scene-00 {
@@ -13,8 +13,7 @@
 }
 @media (pointer: coarse) { .scene-00 { --scene-length: 300vh; } }
 
-.scene-00 .sticky-screen::after { opacity: 0; transition: opacity 0.9s ease; }   /* 바닥은 시작 후에만 (SCENE 01과 이어짐) */
-.scene-00.is-go .sticky-screen::after { opacity: 1; transition-delay: 0.4s; }
+.scene-00 .sticky-screen::after { display: none; }   /* 공통 바닥 대신 붉은 기운 */
 
 /* 금빛 먼지 */
 .s00-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -102,7 +101,6 @@
 .is-step-2 .s00-line--2 { opacity: 1; transform: translateY(-50%); transition-delay: 0.5s; }
 .is-step-3 .s00-line--2 { opacity: 0; transform: translateY(-50%) translateY(-14vh) scale(0.42); transition-delay: 0s; }
 .is-step-3 .s00-line--3 { opacity: 1; transform: translateY(-50%); transition-delay: 0.5s; }
-.is-go .s00-line--3 { opacity: 0; transform: translateY(-50%) scale(0.42); transition-delay: 0s; }
 
 /* ---------- 국경: 철조망 · 시작하기 ---------- */
 .s00-wire {
@@ -117,7 +115,6 @@
   transition: clip-path 1.3s var(--ease), opacity 0.6s ease;
 }
 .is-step-3 .s00-wire { clip-path: inset(0 0 0 0); transition-delay: 0.7s, 0s; }
-.is-go .s00-wire { opacity: 0; transition-delay: 0s; }
 
 .s00-start {
   position: absolute;
@@ -134,88 +131,6 @@
 }
 .is-step-3 .s00-start { opacity: 1; visibility: visible; transform: translate(-50%, -50%) rotate(-1deg); transition-delay: 1.4s, 1.4s, 0s; }
 .s00-start:active { transform: translate(-50%, -50%) rotate(-1deg) scale(0.95); }
-.is-go .s00-start { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0.5s; }
-
-/* ---------- 시작 후: 투입구 · 빨려 드는 동전 · SCENE 01 수조 ---------- */
-.s00-slot {
-  position: absolute;
-  left: 50%;
-  top: 11.5%;
-  width: clamp(130px, 14vw, 270px);
-  height: 14px;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  filter: url(#fx-rough);
-}
-.s00-slot::before,
-.s00-slot::after {                                       /* 양옆 붉은 짧은 선 */
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 13%;
-  height: 2px;
-  background: var(--red);
-}
-.s00-slot::before { left: 0; }
-.s00-slot::after { right: 0; }
-.s00-slot i {
-  position: absolute;
-  left: 20%;
-  right: 20%;
-  top: 0;
-  bottom: 0;
-  border: 3px solid var(--red);
-  border-radius: 999px;
-  background: #0b0807;
-}
-.is-go .s00-slot { opacity: 1; }
-
-.s00-trail {                                             /* 동전 뒤에 남는 금빛 꼬리 */
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-  width: 26%;
-  height: 0;
-  transform: translateX(-50%);
-  background: linear-gradient(to bottom, rgba(255, 210, 120, 0.85), rgba(214, 160, 60, 0.35) 60%, transparent);
-  filter: url(#fx-grain);
-  opacity: 0;
-}
-.is-go .s00-coin { top: 11.5%; transform: translate(-50%, -50%) scale(0.7); opacity: 0; transition: top 0.9s cubic-bezier(0.6, 0, 0.8, 0.3) 0.5s, transform 0.9s cubic-bezier(0.6, 0, 0.8, 0.3) 0.5s, opacity 0.25s ease 1.4s; }
-.is-go .s00-trail { animation: s00-trail 1.5s ease-out 0.5s forwards; }
-@keyframes s00-trail {
-  0% { height: 0; opacity: 1; }
-  55% { height: 450%; opacity: 1; }
-  100% { height: 450%; opacity: 0; }
-}
-.is-go .s00-ring { opacity: 0; transition: opacity 0.4s ease 0.9s; animation: none; }
-
-/* SCENE 01 수조와 같은 자리 (js 가 SCENE 01 의 수조 위치를 재서 놓는다): 아래에서 위로 그려진다 */
-.s00-tanks { position: absolute; inset: 0; pointer-events: none; }
-.s00-tank {
-  position: absolute;
-  border: 3px solid var(--red);
-  border-top: 0;
-  filter: url(#fx-rough);
-  clip-path: inset(100% -10px -60px -10px);
-}
-.s00-tank::before {                                      /* 바닥 아래로 내려가는 다리 (SCENE 01 과 같게) */
-  content: "";
-  position: absolute;
-  left: -3px;
-  right: -3px;
-  top: 100%;
-  height: 38px;
-  border: 3px solid var(--red);
-  border-top: 0;
-  border-bottom: 0;
-}
-.is-go .s00-tank { animation: s00-draw 1.3s var(--ease) 0.7s forwards; }
-.is-go .s00-tank:nth-child(2) { animation-delay: 0.85s; }
-.is-go .s00-tank:nth-child(3) { animation-delay: 1s; }
-@keyframes s00-draw { to { clip-path: inset(-10px -10px -60px -10px); } }
 
 /* ---------- 스크롤 안내 ---------- */
 .s00-hint {
