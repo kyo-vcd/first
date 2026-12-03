@@ -78,11 +78,16 @@ button, input, output { font: inherit; color: inherit; }
   height: var(--scene-length, 300vh);
 }
 
-/* 장면 전환 (순차 페이드): 두 번째 장면부터 앞 장면의 마지막 화면(100vh)과
-   전환 구간(--xfade)만큼 겹쳐 놓는다. 전환 구간 앞쪽에서 앞 장면이 어둡게 사라지고(--fade-out 0→1),
-   뒤쪽에서 다음 장면이 나타난다(--fade-in 0→1). 두 장면이 동시에 보이지 않는다. */
-:root { --xfade: 50vh; --view: 100vh; }
-@supports (height: 100lvh) { :root { --xfade: 50lvh; --view: 100lvh; } }
+/* 장면 전환: 두 번째 장면부터 앞 장면의 마지막 화면(100vh)과 전환 구간(--xfade)만큼 겹쳐 놓는다.
+   구간 가운데를 지나면 js 가 앞 장면에 .is-out, 이 장면에 .is-in 을 붙이고,
+   앞 장면이 먼저 사라진 뒤(0.35초) 이 장면이 나타난다(0.5초) — 장면 안 상태 전환처럼 시간으로 재생.
+   전환 구간은 장면 안 상태 하나와 비슷한 길이 (js 의 XFADE 와 같게). */
+:root { --xfade: 36vh; --view: 100vh; }
+@supports (height: 100lvh) { :root { --xfade: 36lvh; --view: 100lvh; } }
+@media (pointer: coarse) {
+  :root { --xfade: 50vh; }
+  @supports (height: 100lvh) { :root { --xfade: 50lvh; } }
+}
 /* 높이 = 장면 고유 길이 + 나타나는 구간(앞에 장면이 있을 때) + 겹쳐 오는 구간(뒤에 장면이 있을 때) */
 .scene { height: calc(var(--scene-length, 300vh) + var(--xfade)); }
 .scene + .scene {
@@ -90,11 +95,17 @@ button, input, output { font: inherit; color: inherit; }
   margin-top: calc(-1 * (var(--view) + var(--xfade)));
 }
 .scene + .scene:last-of-type { height: calc(var(--scene-length, 300vh) + var(--xfade)); }
-.scene + .scene { --fade-in: 0; }
-.scene > .sticky-screen { opacity: calc(var(--fade-in, 1) * (1 - var(--fade-out, 0))); }
-.scene + .scene > .sticky-screen { transform: scale(calc(1.03 - 0.03 * var(--fade-in))); }
-.scene.is-entering > .sticky-screen { pointer-events: none; }
-.scene.is-unseen > .sticky-screen { visibility: hidden; }
+
+/* 나타날 때: 앞 장면이 사라질 시간(0.35초) 뒤에 */
+.scene > .sticky-screen { transition: opacity 0.5s ease 0.35s, transform 0.7s var(--ease) 0.35s; }
+/* 사라질 때: 바로 */
+.scene.is-out > .sticky-screen,
+.scene + .scene:not(.is-in) > .sticky-screen {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.scene + .scene:not(.is-in) > .sticky-screen { transform: scale(1.03); }
 
 /* 스크롤 구간 동안 화면에 고정되는 영역
    배경: 탄 종이 같은 검은 바탕 이미지 (images/bg.jpg — 입자 · 긁힌 자국 · 위쪽 물방울 무늬 포함) */

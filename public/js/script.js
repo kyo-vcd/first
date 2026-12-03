@@ -143,11 +143,11 @@
   }
 
   /* 섹션의 스크롤 진행률 0~1 */
-  /* 장면 전환 (순차 페이드): 두 번째 장면부터 앞 장면의 마지막 화면 위로 겹쳐 시작한다.
-     lead(=화면 높이의 절반) 만큼 스크롤하는 동안 앞 장면이 먼저 어둡게 사라지고(--fade-out),
-     그다음 이 장면이 나타난다(--fade-in). 두 장면이 반투명하게 겹쳐 보이지 않는다.
-     진행률 0~1 은 다 나타난 뒤부터 센다. */
-  var XFADE = 0.5;
+  /* 장면 전환: 두 번째 장면부터 앞 장면의 마지막 화면 위로 겹쳐 시작한다 (겹치는 구간 lead).
+     구간의 가운데를 지나면 앞 장면이 먼저 사라지고 이 장면이 나타난다 (.is-out → .is-in).
+     장면 안의 상태 전환처럼 CSS transition 이 정해진 시간으로 재생해 스크롤 속도와 상관없다.
+     구간 길이는 장면 안 상태 하나와 비슷하게 (데스크톱 36%, 터치 화면 50% 화면 높이). */
+  var XFADE = window.matchMedia('(pointer: coarse)').matches ? 0.5 : 0.36;   // css --xfade 와 같게
 
   /* 섹션의 스크롤 진행률 0~1
      lead: 나타나는 크로스페이드 구간, tail: 다음 장면이 겹쳐 오는 구간 (px) — 둘 다 진행률에서 뺀다 */
@@ -233,17 +233,14 @@
 
     scenes.forEach(function (s) {
       var rect = s.el.getBoundingClientRect();
-      // 크로스페이드: 앞 장면 위로 서서히 나타남 (화면 밖 장면도 갱신해야 빠르게 되돌아올 때 값이 남지 않는다)
+      // 장면 전환: 겹치는 구간의 가운데를 지나면 앞 장면 → 이 장면 (화면 밖 장면도 갱신해 값이 남지 않게)
       if (s.lead) {
-        var enter = util.clamp(-rect.top / s.lead, 0, 1);
-        if (enter !== s.enter) {
-          s.enter = enter;
-          // 순차 페이드: 앞 45% 동안 앞 장면이 사라지고, 뒤 55% 동안 이 장면이 나타난다 (겹치지 않음)
-          s.el.style.setProperty('--fade-in', util.clamp((enter - 0.45) / 0.55, 0, 1).toFixed(3));
-          s.el.classList.toggle('is-entering', enter < 1);
-          s.el.classList.toggle('is-unseen', enter <= 0);
+        var shown = -rect.top >= s.lead * 0.5;
+        if (shown !== s.shown) {
+          s.shown = shown;
+          s.el.classList.toggle('is-in', shown);
           var prev = scenes[scenes.indexOf(s) - 1];
-          if (prev) prev.el.style.setProperty('--fade-out', util.clamp(enter / 0.45, 0, 1).toFixed(3));
+          if (prev) prev.el.classList.toggle('is-out', shown);
         }
       }
 
@@ -316,7 +313,7 @@
       var factory = factories[el.dataset.scene];
       if (!factory) return;
       var api = factory(el) || {};
-      var s = { el: el, api: api, progress: -1, target: 0, step: -1, stepAt: 0, dirty: true, lead: 0, tail: 0, enter: -1 };
+      var s = { el: el, api: api, progress: -1, target: 0, step: -1, stepAt: 0, dirty: true, lead: 0, tail: 0, shown: null };
       scenes.push(s);
       if (api.steps) applyStep(s, 0);
     });
