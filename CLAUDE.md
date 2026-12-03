@@ -5,6 +5,7 @@
 도구: `tools/make_submission.py`(제출 zip), `tools/build_fonts.py`(문구 변경 후 글꼴), `tools/codex_image.sh`(이미지).
 
 - 사이트 파일은 `public/`에만 둔다. 빌드 단계 없음.
+- CSS · JS를 고치면 `index.html`의 `?v=` 값을 바꿔 브라우저 캐시를 무효화한다.
 - 파일·폴더 이름 (class12 강의안 규칙): 진입 파일은 `index.html`, 이미지는 `images/` 폴더, 한글·띄어쓰기·하이픈 없이 snake_case(`coin_gold_1.png`). CSS 클래스는 하이픈 사용 가능.
 - `main`에 push하면 GitHub Actions(`.github/workflows/pages.yml`)가 `public/`을 GitHub Pages에 배포한다. Cloudflare는 쓰지 않는다.
 - 저장소는 공개다. 경로는 상대 경로로 쓴다 (사이트가 `/first/` 아래에 열린다).

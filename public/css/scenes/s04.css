@@ -178,10 +178,9 @@
 }
 .is-step-1 .s04-year { opacity: 1; transition-delay: 0.3s; }
 .s04-year-from { margin: 0; font-size: clamp(12px, 1vw, 16px); color: var(--fg-soft); }
-.s04-year-num { margin: 0; font-size: clamp(72px, 10vw, 190px); }
+.s04-year-num { margin: -0.13em 0 0.03em; font-size: clamp(72px, 10vw, 190px); }   /* 글꼴 위아래 빈 공간을 덜어 위 · 아래 문구와 간격을 맞춘다 */
 .s04-year-num small { font-size: 0.32em; margin-left: 6px; }
 .s04-comma { font-style: normal; font-size: 0.5em; margin: 0 0.02em; }
-.s04-year-desc { margin-top: clamp(6px, 1.6vh, 18px) !important; }
 .s04-year-desc { margin: 0; font-size: clamp(14px, 1.25vw, 22px); font-weight: 800; color: var(--fg); }
 .s04-year-badge { margin: 0; padding: 3px 12px; border: 1.5px solid var(--red); border-radius: 4px; color: var(--red); font-size: 13px; font-weight: 800; transform: scale(0); transition: transform 0.4s cubic-bezier(0.34, 1.8, 0.64, 1) 1.5s; }
 .is-step-1 .s04-year-badge { transform: scale(1) rotate(-3deg); }
