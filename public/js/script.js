@@ -54,15 +54,16 @@
     reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 
     /** 숫자가 from → to 로 올라가는 모션 (format: 숫자 → 문자열) */
-    countUp: function (el, to, ms, format, from) {
+    countUp: function (el, to, ms, format, from, html) {   // html: format이 HTML 문자열을 돌려줄 때
       format = format || function (n) { return Math.round(n).toLocaleString('ko-KR'); };
       from = from || 0;
       if (el._countRaf) cancelAnimationFrame(el._countRaf);
-      if (util.reducedMotion || !ms) { el.textContent = format(to); return; }
+      var put = function (v) { if (html) el.innerHTML = v; else el.textContent = v; };
+      if (util.reducedMotion || !ms) { put(format(to)); return; }
       var t0 = performance.now();
       (function step(now) {
         var k = util.clamp((now - t0) / ms, 0, 1);
-        el.textContent = format(from + (to - from) * util.easeOut(k));
+        put(format(from + (to - from) * util.easeOut(k)));
         if (k < 1) el._countRaf = requestAnimationFrame(step);
       })(t0);
     },

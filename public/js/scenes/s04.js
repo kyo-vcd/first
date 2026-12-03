@@ -106,7 +106,9 @@
       snaps: [0, 0.066, 0.132, 0.198, 0.264, 0.33, 0.396, 0.462, 0.528, 0.594, 0.68, 0.79, 0.93],
       update: update,
       onStep: function (step, prev) {
-        if (step >= 1 && prev < 1) u.countUp(yearNum, 3623, 1800, function (n) { return String(Math.round(n)); });   // 쉼표 없이 (3623)
+        if (step >= 1 && prev < 1) u.countUp(yearNum, 3623, 1800, function (n) {   // 쉼표만 작게 (3,623)
+          return Math.round(n).toLocaleString('ko-KR').replace(/,/g, '<i class="s04-comma">,</i>');
+        }, 0, true);
         if (step < 1) yearNum.textContent = '0';
       },
       visible: function (on) { root.classList.toggle('is-paused', !on); }
