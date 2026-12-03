@@ -146,7 +146,7 @@
 .is-step-1 .s08-stamp { transform: rotate(-8deg) scale(1); opacity: 1; }
 .is-step-1 .s08-stat:nth-of-type(2) .s08-stamp { transition-delay: 1.3s; }
 .is-step-1 .s08-stat:nth-of-type(3) .s08-stamp { transition-delay: 1.8s; }
-.s08-stats-text { margin: 4px 0 0; font-size: clamp(15px, 1.3vw, 22px); word-break: keep-all; font-weight: 800; line-height: 1.55; color: var(--fg); }
+.s08-stats-text { margin: 4px 0 0; font-size: clamp(16px, 1.4vw, 24px); white-space: nowrap; font-weight: 800; line-height: 1.55; color: var(--fg); text-shadow: 2px 3px 0 var(--red-deep); filter: url(#fx-grain); }
 .s08-stats-text em { font-style: normal; color: var(--red); }
 
 /* ---------- 결말: 1만 원의 온기 ---------- */
