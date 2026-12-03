@@ -182,29 +182,31 @@
 .s06-panel {
   position: absolute;
   right: var(--gutter);
-  top: calc(var(--top-space) + 17vh);
-  bottom: calc(22% + var(--toolbar));
+  top: calc(var(--top-space) + 20vh);
   z-index: 4;
-  width: min(400px, 30vw);
+  width: min(560px, 28vw);                                     /* 시안 비율: 너비 28%, 높이는 너비에 맞춘다 */
+  height: min(32.5vw, calc(78% - var(--top-space) - 20vh - var(--toolbar)));
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: clamp(18px, 1.9vw, 36px) clamp(20px, 1.6vw, 32px);
   overflow: hidden;
 }
-.s06-intro-title { margin: 0; font-size: clamp(14px, 1.2vw, 19px); white-space: nowrap; font-weight: 800; line-height: 1.5; color: var(--fg); }
-.s06-intro-text { margin: 0; font-size: 13px; color: var(--fg-soft); }
-.s06-hint { margin-top: auto; font-size: 12px; color: var(--muted); animation: s06-hint 1.6s ease-in-out infinite; }
+.s06-panel .scene-panel-label { margin-bottom: clamp(6px, 0.8vw, 16px); font-size: clamp(12px, 0.8vw, 16px); }
+.s06-intro-title { margin: 0; font-size: clamp(14px, 1.3vw, 25px); white-space: nowrap; font-weight: 800; line-height: 1.5; color: var(--fg); }
+.s06-intro-text { margin: 0; font-size: clamp(13px, 0.95vw, 18px); color: var(--fg-soft); }
+.s06-hint { margin-top: auto; font-size: clamp(12px, 0.8vw, 16px); color: var(--muted); animation: s06-hint 1.6s ease-in-out infinite; }
 .s06-hint::first-letter { display: inline-block; }
 @keyframes s06-hint { 50% { color: var(--fg); } }
 .s06-intro { display: flex; flex-direction: column; gap: 8px; flex: 1; transition: opacity 0.4s; }
 .scene-06:not([data-phase="0"]) .s06-intro { display: none; }
 
-.s06-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.s06-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6em; font-size: clamp(13px, 1.05vw, 20px); }
 .s06-log li {
   display: grid;
-  grid-template-columns: 3.4em 1fr;
-  gap: 10px;
-  font-size: 13px;
+  grid-template-columns: 3.6em 1fr;
+  gap: 0.6em;
+  font-size: clamp(13px, 1.05vw, 20px);
   line-height: 1.55;
   color: var(--fg-soft);
   max-height: 0;
@@ -216,7 +218,7 @@
 .s06-log time { color: var(--red); font-weight: 800; }
 .s06-quote {
   margin: auto 0 0;
-  padding: 12px 14px;
+  padding: clamp(12px, 1.2vw, 24px) clamp(14px, 1.3vw, 26px);
   border: 1.5px solid var(--red);
   border-radius: 6px;
   background: rgba(229, 38, 43, 0.08);
@@ -225,8 +227,8 @@
   transition: opacity 0.4s, transform 0.5s var(--ease);
 }
 .s06-quote.is-on { opacity: 1; transform: none; }
-.s06-quote small { display: block; margin-bottom: 4px; font-size: 11px; color: var(--red); }
-.s06-quote p { margin: 0; font-size: clamp(15px, 1.25vw, 21px); font-weight: 800; line-height: 1.45; color: var(--fg); }
+.s06-quote small { display: block; margin-bottom: 0.4em; font-size: clamp(11px, 0.85vw, 16px); color: var(--red); }
+.s06-quote p { margin: 0; font-size: clamp(15px, 1.6vw, 31px); font-weight: 800; line-height: 1.45; color: var(--fg); }
 .s06-quote p::after { content: "|"; color: var(--red); animation: s05-blink 0.8s steps(2) infinite; }
 [data-phase="3"] .s06-log, [data-phase="3"] .s06-quote { display: none; }
 
@@ -236,7 +238,7 @@
 @keyframes s06-in { from { opacity: 0; transform: translateY(14px); } }
 .s06-toll-num { margin: 0 0 8px; font-size: clamp(64px, 6vw, 110px); }
 .s06-toll-num small { font-size: 0.36em; margin-left: 4px; }
-.s06-toll dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 10px; font-size: 14px; color: var(--fg); }
+.s06-toll dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 10px; font-size: clamp(14px, 1vw, 19px); color: var(--fg); }
 .s06-toll dt, .s06-toll dd { margin: 0; padding-bottom: 8px; border-bottom: 1px solid rgba(239, 230, 214, 0.1); }
 .s06-toll dd { font-weight: 800; text-align: right; }
 .s06-toll .s06-src { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
@@ -268,7 +270,7 @@
 @media (min-width: 761px) and (max-width: 1019px) { .s06-intro-title { white-space: normal; } }   /* 기록 패널이 좁은 화면에서만 줄바꿈 */
 @media (max-width: 760px) {
   .s06-building { left: 2%; width: 96vw; bottom: auto; top: calc(var(--top-space) + 25vh); }
-  .s06-panel { left: var(--gutter); right: var(--gutter); width: auto; top: calc(var(--top-space) + 25vh + 40vw); bottom: calc(120px + var(--toolbar)); }
+  .s06-panel { left: var(--gutter); right: var(--gutter); width: auto; height: auto; top: calc(var(--top-space) + 25vh + 40vw); bottom: calc(120px + var(--toolbar)); }
   .s06-panel { padding: 14px 16px; gap: 8px; }
   .s06-toll-num { font-size: 52px; margin-bottom: 2px; }
   .s06-toll dl { row-gap: 4px; font-size: 13px; }
