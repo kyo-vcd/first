@@ -166,6 +166,7 @@
     scenes.forEach(function (x) { if (x.el === el) s = x; });
     if (!s) return;
     var total = el.offsetHeight - viewH() - s.lead - s.tail;
+    freeScroll(400);
     window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + s.lead + util.clamp(p, 0, 1) * total);
   }
 
@@ -174,6 +175,7 @@
     var s = null;
     scenes.forEach(function (x) { if (x.el === el) s = x; });
     var y = window.scrollY + el.getBoundingClientRect().top + (s ? s.lead : 0) + 1;
+    freeScroll(instant ? 300 : 1500);
     window.scrollTo({ top: y, behavior: util.reducedMotion || instant ? 'auto' : 'smooth' });
   }
 
@@ -216,8 +218,70 @@
       });
     }
     var total = Math.max(0, s.el.offsetHeight - viewH() - s.lead - s.tail);
-    s.snaps.forEach(function (m, i) { m.style.top = Math.round(s.lead + rest[i] * total) + 'px'; });
+    s.rest = rest.map(function (v) { return Math.round(s.lead + v * total); });   // 장면 안 위치(px)
+    s.snaps.forEach(function (m, i) { m.style.top = s.rest[i] + 'px'; });
   }
+
+  /* ---------- 빠른 스크롤 · 스와이프에도 상태를 건너뛰지 않게 ----------
+     모든 장면의 상태 지점(위 rest, 문서 기준 px)을 차례로 늘어놓고,
+     아래로 스크롤할 때는 다음 지점까지만 갈 수 있게 한다. 그 지점에 닿으면
+     GATE_MS 뒤에야 그다음 지점으로 넘어갈 수 있다 (그 사이 전환이 재생된다).
+     천천히 스크롤하면 걸리지 않고, 세게 쓸거나 휠을 빠르게 돌리면 상태마다 한 번씩 멈춘다.
+     위로 스크롤할 때, 버튼 · 슬라이더로 이동할 때(Story.scrollToScene/Progress), 한 번에 크게 뛸 때는 막지 않는다. */
+  var GATE_MS = 650;
+  var gate = { ys: [], idx: -1, at: 0, freeUntil: 0, lastY: 0 };
+
+  function buildGate() {
+    var ys = [];
+    scenes.forEach(function (s) {
+      if (!s.rest) return;
+      var top = s.el.getBoundingClientRect().top + window.scrollY;
+      s.rest.forEach(function (v) { ys.push(Math.round(top + v)); });
+    });
+    ys.sort(function (a, b) { return a - b; });
+    gate.ys = ys;
+    syncGate();
+  }
+
+  /* 지금 위치까지 지나온 지점 (위로 갔거나 버튼으로 이동한 뒤 다시 맞춘다) */
+  function syncGate() {
+    var y = window.scrollY, i = -1;
+    while (i + 1 < gate.ys.length && gate.ys[i + 1] <= y + 2) i++;
+    gate.idx = i;
+    gate.at = 0;
+    gate.lastY = y;
+  }
+
+  function onGateScroll() {
+    if (!gate.ys.length || util.reducedMotion) return;
+    var now = performance.now(), y = window.scrollY;
+    // 버튼 · 슬라이더 이동, 새로고침 뒤 위치 복원, Home/End 키처럼 한 번에 크게 뛰는 이동은 막지 않는다
+    if (now < gate.freeUntil || Math.abs(y - gate.lastY) > window.innerHeight * 1.5) { syncGate(); return; }
+    if (y < gate.lastY - 1) {                         // 위로: 막지 않는다
+      if (gate.idx >= 0 && y < gate.ys[gate.idx] - 2) syncGate();
+      gate.lastY = y;
+      return;
+    }
+    gate.lastY = y;
+    var next = gate.ys[gate.idx + 1];
+    if (next == null || y < next) return;
+    if (now - gate.at < GATE_MS) {                     // 앞 상태 전환 중: 다음 지점에서 멈춘다
+      hold(next);
+      return;
+    }
+    gate.idx++;
+    gate.at = now;
+    var after = gate.ys[gate.idx + 1];
+    if (after != null && y > after) hold(gate.ys[gate.idx]);   // 한 번에 여러 지점을 지나쳤다면 이 지점으로
+  }
+
+  function hold(y) {
+    window.scrollTo({ top: y, behavior: 'auto' });
+    gate.lastY = y;
+  }
+
+  /* 버튼 · 슬라이더로 이동할 때는 잠시 막지 않는다 */
+  function freeScroll(ms) { gate.freeUntil = performance.now() + (ms || 1200); }
 
   /* ---------- 스크롤·리사이즈 처리 ---------- */
   var SMOOTH = 0.14;        // 연동형: 1프레임(60fps)에 남은 거리의 14%를 따라간다
@@ -305,6 +369,7 @@
       if (s.api.resize) s.api.resize();
       s.dirty = true;
     });
+    buildGate();
     requestTick();
   }
 
@@ -329,7 +394,7 @@
       }, { rootMargin: '10% 0px' });
       scenes.forEach(function (s) { if (s.api.visible) io.observe(s.el); });
     }
-    window.addEventListener('scroll', requestTick, { passive: true });
+    window.addEventListener('scroll', function () { onGateScroll(); requestTick(); }, { passive: true });
     window.addEventListener('resize', onResize);
     onResize();
   }
