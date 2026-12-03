@@ -171,7 +171,7 @@
 .is-view-target .s05-frame i { opacity: 0.9; transform: none; }
 
 /* ---------- 제목 ---------- */
-.s05-head { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(var(--top-space) + 5vh); z-index: 3; }
+.s05-head { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(var(--top-space) + 10vh); z-index: 3; }
 .s05-title--1, .s05-title--2 { opacity: 0; transform: translateY(24px); }
 .is-step-1 .s05-title--0 { opacity: 0; transform: translateY(-16px); }
 .is-step-1 .s05-title--1 { opacity: 1; transform: none; transition-delay: 0.3s; }

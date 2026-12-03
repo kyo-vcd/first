@@ -171,7 +171,7 @@
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: calc(var(--top-space) + 6vh);
+  top: calc(var(--top-space) + 11vh);
   z-index: 3;
 }
 .s03-title--1 { transition-delay: 0.2s; }

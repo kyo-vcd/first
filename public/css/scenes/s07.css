@@ -70,7 +70,7 @@
   transition: opacity 0.7s ease, transform 0.9s var(--ease);
   pointer-events: none;
 }
-.s07-text--lamp { top: calc(var(--top-space) + 6vh); opacity: 1; transform: none; }
+.s07-text--lamp { top: calc(var(--top-space) + 11vh); opacity: 1; transform: none; }
 .is-step-1 .s07-text--lamp { opacity: 0; transform: translateY(-12px); }
 .s07-text--stop { top: 36%; }
 .is-step-2 .s07-text--stop { opacity: 1; transform: none; transition-delay: 0.3s; }

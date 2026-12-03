@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(var(--top-space) + 4vh) var(--gutter) calc(clamp(80px, 11vh, 130px) + var(--toolbar));
+  padding: calc(var(--top-space) + 9vh) var(--gutter) calc(clamp(80px, 11vh, 130px) + var(--toolbar));
 }
 .scene-04 .sticky-screen::after { opacity: 0.55; }
 

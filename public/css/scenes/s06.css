@@ -57,7 +57,7 @@
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: calc(var(--top-space) + 3vh);
+  top: calc(var(--top-space) + 8vh);
   z-index: 4;
   text-align: center;
 }

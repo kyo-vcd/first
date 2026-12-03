@@ -30,7 +30,7 @@
   flex-direction: column;
   align-items: center;
   gap: clamp(14px, 2.6vh, 30px);
-  padding: calc(var(--top-space) + 4vh) var(--gutter) calc(clamp(96px, 14vh, 150px) + var(--toolbar));
+  padding: calc(var(--top-space) + 9vh) var(--gutter) calc(clamp(96px, 14vh, 150px) + var(--toolbar));
 }
 
 /* =========================================================
@@ -49,7 +49,7 @@
 .s01-title {
   grid-area: 1 / 1;
   align-self: center;
-  font-size: clamp(26px, 2.75vw, 54px);
+  font-size: clamp(26px, 3.3vw, 64px);
   font-weight: 900;
   line-height: 1.45;
   letter-spacing: -0.01em;
