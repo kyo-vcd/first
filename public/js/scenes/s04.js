@@ -52,12 +52,12 @@
       var hit = document.createElement('span');
       hit.className = 's04-hit';
       hit.style.setProperty('--x', h.x + '%');
-      hit.style.setProperty('--y', h.y + '%');
+      hit.style.setProperty('--y', (h.y * 783 / 735) + '%');   // 지도 상자는 그림 아래 남극 띠를 잘라 낸 높이
       hit.appendChild(document.createElement('i'));
       var tag = document.createElement('span');
       tag.className = 's04-tag mono' + (h.x > 62 ? ' is-left' : '');
       tag.style.setProperty('--x', h.x + '%');
-      tag.style.setProperty('--y', h.y + '%');
+      tag.style.setProperty('--y', (h.y * 783 / 735) + '%');
       tag.textContent = h.t;
       var mark = document.createElement('span');
       mark.className = 's04-mark';

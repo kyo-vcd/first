@@ -27,7 +27,7 @@
 /* ---------- 타임라인: 철조망 줄 + 진행 + 시각 핀 ---------- */
 .s04-timeline {
   position: relative;
-  width: min(820px, 88%);
+  width: min(1220px, 88%);                              /* 시안: 화면 너비의 약 64% */
   height: 54px;
   margin-top: clamp(18px, 3vh, 34px);
   z-index: 3;
@@ -60,7 +60,7 @@
   transition: opacity 0.3s, transform 0.3s var(--ease);
 }
 .s04-mark.is-on { opacity: 1; transform: none; }
-.s04-ticks { position: absolute; left: 0; right: 0; top: 38px; display: flex; justify-content: space-between; font-size: clamp(9px, 0.75vw, 12px); color: var(--muted); }
+.s04-ticks { position: absolute; left: 0; right: 0; top: 38px; display: flex; justify-content: space-between; font-size: clamp(9px, 0.8vw, 15px); color: var(--muted); }
 .s04-ticks span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .s04-pin {
   position: absolute;
@@ -77,7 +77,7 @@
   bottom: 100%;
   left: 50%;
   transform: translate(-50%, -2px);
-  font-size: clamp(11px, 0.85vw, 14px);
+  font-size: clamp(11px, 0.95vw, 18px);
   color: var(--fg);
   white-space: nowrap;
 }
@@ -85,13 +85,13 @@
 /* ---------- 지도 ---------- */
 .s04-map {
   position: relative;
-  width: min(1180px, 96%);
+  width: min(96%, 1400px, calc(min(59vh, 100vh - 330px) * 1600 / 735));   /* 시안: 화면 너비의 약 73% */
   margin-top: clamp(10px, 2vh, 24px);
-  aspect-ratio: 1600 / 783;
-  max-height: 62%;
+  aspect-ratio: 1600 / 735;                             /* 지도 아래 남극 띠는 잘라 낸다 */
+  overflow: hidden;
   transition: opacity 0.8s ease, filter 0.8s ease, transform 1.2s var(--ease);
 }
-.s04-map > img { width: 100%; height: 100%; object-fit: contain; opacity: 0.55; }
+.s04-map > img { display: block; width: 100%; height: auto; opacity: 0.55; }
 .is-step-1 .s04-map { opacity: 0.35; filter: blur(1px); transform: scale(0.96); }
 
 /* 공격 지점: 붉은 점 + 퍼지는 동심원 */
