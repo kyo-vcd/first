@@ -8,16 +8,17 @@
   <meta name="theme-color" content="#121212">
 
   <!-- 공통 스타일 -->
-  <link rel="stylesheet" href="css/style.css?v=202612032320">
+  <link rel="stylesheet" href="css/style.css?v=202612032335">
   <!-- 장면별 스타일: 장면을 추가하면 여기에 한 줄 추가 -->
-  <link rel="stylesheet" href="css/scenes/s01.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s02.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s03.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s04.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s05.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s06.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s07.css?v=202612032320">
-  <link rel="stylesheet" href="css/scenes/s08.css?v=202612032320">
+  <link rel="stylesheet" href="css/scenes/s00.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s01.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s02.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s03.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s04.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s05.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s06.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s07.css?v=202612032335">
+  <link rel="stylesheet" href="css/scenes/s08.css?v=202612032335">
 
 </head>
 <body>
@@ -48,6 +49,42 @@
   <!-- 공통 헤더: 현재 장면과 장면 진행 표시 -->
 
   <main class="story">
+
+    <!-- =========================================================
+         SCENE 00 — 온기의 불씨 (도입)
+         부모: .scene-00  >  .sticky-screen
+         자식: .s00-coin (동전 · 동심원) / .s00-line (문장) / .s00-wire (철조망) / .s00-start (시작하기)
+               .s00-slot · .s00-tanks (시작 후 SCENE 01로 잇는 전환)
+         ========================================================= -->
+    <section class="scene scene-00" id="scene-00" data-scene="s00" data-no="00" data-title="온기의 불씨" aria-labelledby="s00-heading">
+      <div class="sticky-screen">
+        <canvas class="s00-dust" aria-hidden="true"></canvas>
+        <div class="s00-glow" aria-hidden="true"></div>
+
+        <div class="s00-slot" aria-hidden="true"><i></i></div>
+        <div class="s00-coin" aria-hidden="true">
+          <span class="s00-trail"></span>
+          <span class="s00-ring s00-ring--1"></span>
+          <span class="s00-ring s00-ring--2"></span>
+          <span class="s00-ring s00-ring--3"></span>
+          <img src="images/s01/coin_gold_1.png" alt="">
+        </div>
+
+        <h1 class="s00-line s00-line--1" id="s00-heading">분쟁 지역의 아이들을 위해<br>우리가 할 수 있는 가장 작은 일.</h1>
+        <p class="s00-line s00-line--2">작은 <span class="s00-gold">동전 하나.</span></p>
+        <p class="s00-line s00-line--3">당신의 작은 마음이<br>국경을 넘어 <em>전장</em>으로 향합니다.</p>
+
+        <p class="s00-past s00-past--1" aria-hidden="true">분쟁 지역의 아이들을 위해 우리가 할 수 있는 가장 작은 일.</p>
+        <p class="s00-past s00-past--2" aria-hidden="true">작은 동전 하나.</p>
+        <p class="s00-past s00-past--3" aria-hidden="true">당신의 작은 마음이 국경을 넘어 전장으로 향합니다.</p>
+
+        <div class="s00-wire" aria-hidden="true"></div>
+        <button class="scene-btn s00-start" type="button">시작하기</button>
+        <div class="s00-tanks" aria-hidden="true"></div>
+
+        <p class="s00-hint mono" aria-hidden="true">SCROLL ↓</p>
+      </div>
+    </section>
 
     <!-- =========================================================
          SCENE 01 — 1만 원의 경로 (후원금 흐름)
@@ -492,15 +529,16 @@
 
 
   <!-- 공통 스크립트: 스크롤 진행률 계산과 장면 관리 -->
-  <script src="js/script.js?v=202612032320"></script>
+  <script src="js/script.js?v=202612032335"></script>
   <!-- 장면별 스크립트: 장면을 추가하면 여기에 한 줄 추가 -->
-  <script src="js/scenes/s01.js?v=202612032320"></script>
-  <script src="js/scenes/s02.js?v=202612032320"></script>
-  <script src="js/scenes/s03.js?v=202612032320"></script>
-  <script src="js/scenes/s04.js?v=202612032320"></script>
-  <script src="js/scenes/s05.js?v=202612032320"></script>
-  <script src="js/scenes/s06.js?v=202612032320"></script>
-  <script src="js/scenes/s07.js?v=202612032320"></script>
-  <script src="js/scenes/s08.js?v=202612032320"></script>
+  <script src="js/scenes/s00.js?v=202612032335"></script>
+  <script src="js/scenes/s01.js?v=202612032335"></script>
+  <script src="js/scenes/s02.js?v=202612032335"></script>
+  <script src="js/scenes/s03.js?v=202612032335"></script>
+  <script src="js/scenes/s04.js?v=202612032335"></script>
+  <script src="js/scenes/s05.js?v=202612032335"></script>
+  <script src="js/scenes/s06.js?v=202612032335"></script>
+  <script src="js/scenes/s07.js?v=202612032335"></script>
+  <script src="js/scenes/s08.js?v=202612032335"></script>
 </body>
 </html>

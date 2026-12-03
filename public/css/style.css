@@ -7,11 +7,11 @@
    ========================================================= */
 
 /* 글꼴: Noto Sans KR (public/fonts, 페이지에 쓰인 글자만 포함 → tools/build_fonts.py) */
-@font-face { font-family: "Noto Sans KR"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_400.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_500.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_700.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 800; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_800.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 900; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_900.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_400.woff2?v=2") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_500.woff2?v=2") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_700.woff2?v=2") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 800; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_800.woff2?v=2") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 900; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_900.woff2?v=2") format("woff2"); }
 
 :root {
   /* 시안 색: 탄 종이 같은 검은 배경, 크림색 글자, 선명한 피 빨강, 낡은 금 */
@@ -106,6 +106,8 @@ button, input, output { font: inherit; color: inherit; }
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 .scene + .scene:not(.is-in) > .sticky-screen { transform: scale(1.03); }
+/* 아직 나타나지 않은 장면은 앞 장면 마지막 화면 위에 겹쳐 있으므로 클릭을 받지 않는다 (앞 장면의 버튼이 눌리게) */
+.scene + .scene:not(.is-in) { pointer-events: none; }
 
 /* 스크롤 구간 동안 화면에 고정되는 영역
    배경: 탄 종이 같은 검은 바탕 이미지 (images/bg.jpg — 입자 · 긁힌 자국 · 위쪽 물방울 무늬 포함) */

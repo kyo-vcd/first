@@ -1,0 +1,10 @@
+Use the built-in image_gen tool with transparent_background=true.
+Reference images: ref_wire.png (a horizontal strip from the design mockup) and ref_wire_zoom.png (a zoomed part). Match their look as closely as possible.
+
+Make ONE straight horizontal barbed-wire strand on a fully transparent background, wide format (about 2048 x 160 px, ratio ~13:1).
+- Two thin twisted dark grey steel wires (#5a504b to #8a7f78) running perfectly horizontally across the full width, centered vertically.
+- Small 4-point barbs (X-shaped spikes) evenly spaced about every 110 px.
+- Gritty hand-printed texture, slightly rough edges, matte, like old risograph print. Some barbs and short wire segments have dark blood-red rust stains (#8e1c18 to #c0231f).
+- The wire must reach both left and right edges at the same height so it can tile horizontally.
+- No text, no background color, no posts, no shadow, no 3D gloss.
+Save it as wire.png in the current directory and print its pixel size.
