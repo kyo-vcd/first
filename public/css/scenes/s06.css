@@ -191,7 +191,7 @@
   gap: 12px;
   overflow: hidden;
 }
-.s06-intro-title { margin: 0; font-size: clamp(15px, 1.2vw, 20px); font-weight: 800; line-height: 1.5; color: var(--fg); }
+.s06-intro-title { margin: 0; font-size: clamp(14px, 1.2vw, 19px); white-space: nowrap; font-weight: 800; line-height: 1.5; color: var(--fg); }
 .s06-intro-text { margin: 0; font-size: 13px; color: var(--fg-soft); }
 .s06-hint { margin-top: auto; font-size: 12px; color: var(--muted); animation: s06-hint 1.6s ease-in-out infinite; }
 .s06-hint::first-letter { display: inline-block; }
@@ -265,6 +265,7 @@
 .s06-ticks { display: flex; justify-content: space-between; margin: 2px 11px 0; font-size: 11px; color: var(--muted); }
 .s06-ticks span { width: 0; display: flex; justify-content: center; }
 
+@media (min-width: 761px) and (max-width: 1019px) { .s06-intro-title { white-space: normal; } }   /* 기록 패널이 좁은 화면에서만 줄바꿈 */
 @media (max-width: 760px) {
   .s06-building { left: 2%; width: 96vw; bottom: auto; top: calc(var(--top-space) + 25vh); }
   .s06-panel { left: var(--gutter); right: var(--gutter); width: auto; top: calc(var(--top-space) + 25vh + 40vw); bottom: calc(120px + var(--toolbar)); }
