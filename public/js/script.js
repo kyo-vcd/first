@@ -143,8 +143,9 @@
   }
 
   /* 섹션의 스크롤 진행률 0~1 */
-  /* 장면 전환 (크로스페이드): 두 번째 장면부터 앞 장면의 마지막 화면 위로 겹쳐 시작하고
-     처음 lead(=화면 높이의 절반) 만큼 스크롤하는 동안 서서히 나타난다 (CSS --enter).
+  /* 장면 전환 (순차 페이드): 두 번째 장면부터 앞 장면의 마지막 화면 위로 겹쳐 시작한다.
+     lead(=화면 높이의 절반) 만큼 스크롤하는 동안 앞 장면이 먼저 어둡게 사라지고(--fade-out),
+     그다음 이 장면이 나타난다(--fade-in). 두 장면이 반투명하게 겹쳐 보이지 않는다.
      진행률 0~1 은 다 나타난 뒤부터 센다. */
   var XFADE = 0.5;
 
@@ -237,11 +238,12 @@
         var enter = util.clamp(-rect.top / s.lead, 0, 1);
         if (enter !== s.enter) {
           s.enter = enter;
-          s.el.style.setProperty('--enter', enter.toFixed(3));
+          // 순차 페이드: 앞 45% 동안 앞 장면이 사라지고, 뒤 55% 동안 이 장면이 나타난다 (겹치지 않음)
+          s.el.style.setProperty('--fade-in', util.clamp((enter - 0.45) / 0.55, 0, 1).toFixed(3));
           s.el.classList.toggle('is-entering', enter < 1);
           s.el.classList.toggle('is-unseen', enter <= 0);
           var prev = scenes[scenes.indexOf(s) - 1];
-          if (prev) prev.el.style.setProperty('--leave', enter.toFixed(3));   // 앞 장면은 그만큼 어두워지며 빠진다
+          if (prev) prev.el.style.setProperty('--fade-out', util.clamp(enter / 0.45, 0, 1).toFixed(3));
         }
       }
 

@@ -78,9 +78,9 @@ button, input, output { font: inherit; color: inherit; }
   height: var(--scene-length, 300vh);
 }
 
-/* 장면 전환 (크로스페이드): 두 번째 장면부터 앞 장면의 마지막 화면(100vh)과
-   크로스페이드 구간(--xfade)만큼 겹쳐 놓고, 스크롤하는 동안 서서히 나타난다 (js 가 --enter 0→1).
-   앞 장면은 그동안 마지막 상태로 멈춰 있다. */
+/* 장면 전환 (순차 페이드): 두 번째 장면부터 앞 장면의 마지막 화면(100vh)과
+   전환 구간(--xfade)만큼 겹쳐 놓는다. 전환 구간 앞쪽에서 앞 장면이 어둡게 사라지고(--fade-out 0→1),
+   뒤쪽에서 다음 장면이 나타난다(--fade-in 0→1). 두 장면이 동시에 보이지 않는다. */
 :root { --xfade: 50vh; --view: 100vh; }
 @supports (height: 100lvh) { :root { --xfade: 50lvh; --view: 100lvh; } }
 /* 높이 = 장면 고유 길이 + 나타나는 구간(앞에 장면이 있을 때) + 겹쳐 오는 구간(뒤에 장면이 있을 때) */
@@ -90,9 +90,9 @@ button, input, output { font: inherit; color: inherit; }
   margin-top: calc(-1 * (var(--view) + var(--xfade)));
 }
 .scene + .scene:last-of-type { height: calc(var(--scene-length, 300vh) + var(--xfade)); }
-.scene + .scene { --enter: 0; }
-.scene > .sticky-screen { opacity: calc(var(--enter, 1) * (1 - 0.8 * var(--leave, 0))); }
-.scene + .scene > .sticky-screen { transform: scale(calc(1.035 - 0.035 * var(--enter))); }
+.scene + .scene { --fade-in: 0; }
+.scene > .sticky-screen { opacity: calc(var(--fade-in, 1) * (1 - var(--fade-out, 0))); }
+.scene + .scene > .sticky-screen { transform: scale(calc(1.03 - 0.03 * var(--fade-in))); }
 .scene.is-entering > .sticky-screen { pointer-events: none; }
 .scene.is-unseen > .sticky-screen { visibility: hidden; }
 
