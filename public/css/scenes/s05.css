@@ -215,24 +215,27 @@
 /* ---------- 좌표 패널 ---------- */
 .s05-panel {
   position: absolute;
-  left: var(--gutter);
-  top: calc(var(--top-space) + 15vh);
+  --pad-y: clamp(12px, 1.3vw, 26px);
+  --pad-x: clamp(16px, 1.4vw, 28px);
+  left: max(var(--gutter), 4.4vw);
+  top: calc(var(--top-space) + 20vh);                  /* 시안: 제목과 떨어져 화면 높이 약 24% 지점, 너비 25% */
   z-index: 4;
-  width: min(330px, 40vw);
-  display: grid;
+  width: min(520px, 25.5vw);
+  padding: var(--pad-y) var(--pad-x);
 }
-.s05-panel > div { grid-area: 1 / 1; transition: opacity 0.4s ease; }
-.s05-panel .s05-coord { margin: 4px 0; font-size: clamp(18px, 1.6vw, 28px); font-weight: 700; color: var(--fg); }
-.s05-panel .s05-ok { margin: 0; font-size: 12px; color: #4fcf86; }
+/* 지금 보이는 내용만 높이를 차지한다 (나머지는 겹쳐 두고 흐리게 사라진다) */
+.s05-panel > div { transition: opacity 0.4s ease; }
+.s05-panel .s05-coord { margin: 0.12em 0; font-size: clamp(18px, 2vw, 38px); font-weight: 700; color: var(--fg); }
+.s05-panel .s05-ok { margin: 0; font-size: clamp(12px, 1.05vw, 20px); color: #4fcf86; }
+.s05-panel .s05-sub { margin: 0; font-size: clamp(12px, 1.05vw, 20px); color: var(--muted); }
 .s05-panel .s05-red { color: #ff3b33; }
 .s05-panel .s05-green { color: #4fcf86; }
-.s05-panel .s05-sub { margin: 0; font-size: 12px; color: var(--muted); }
 .s05-panel .s05-match { display: inline-block; margin-top: 8px; padding: 2px 10px; border: 1.5px solid #ff3b33; border-radius: 999px; color: #ff3b33; font-size: 12px; font-weight: 800; }
-.s05-p-scan, .s05-p-equal { opacity: 0; }
-.is-view-target .s05-p-official { opacity: 0; }
-.is-view-target .s05-p-scan { opacity: 1; }
-.is-step-2 .s05-p-official, .is-step-2 .s05-p-scan { opacity: 0; }
-.is-step-2 .s05-p-equal { opacity: 1; }
+.s05-p-scan, .s05-p-equal,
+.is-view-target .s05-p-official { position: absolute; top: var(--pad-y); left: var(--pad-x); right: var(--pad-x); opacity: 0; }
+.is-view-target .s05-p-scan { position: static; opacity: 1; }
+.is-step-2 .s05-p-official, .is-step-2 .s05-p-scan { position: absolute; opacity: 0; }
+.is-step-2 .s05-p-equal { position: static; opacity: 1; }
 .is-step-3 .s05-panel { opacity: 0; transition: opacity 0.4s; }
 
 /* 잠금 순간의 붉은 말풍선 */
@@ -294,7 +297,7 @@
 @media (max-width: 760px) {
   .s05-toggle { left: 50%; right: auto; transform: translateX(-50%); top: calc(var(--top-space) + 22vh); }
   .s05-toggle button { padding: 0 12px; font-size: 12px; white-space: nowrap; }
-  .s05-panel { top: auto; bottom: calc(4vh + var(--toolbar)); left: var(--gutter); right: var(--gutter); width: auto; padding: 12px 16px; }
+  .s05-panel { top: auto; bottom: calc(4vh + var(--toolbar)); left: var(--gutter); right: var(--gutter); width: auto; --pad-y: 12px; --pad-x: 16px; }
   .s05-callout { left: var(--gutter); right: var(--gutter); top: calc(52% + 92px); max-width: none; text-align: center; }
   .s05-stat { top: auto; left: 0; width: 100%; height: 72%; padding: 28px var(--gutter) calc(30px + var(--toolbar)); transform: translateY(100%); border-left: 0; border-top: 1px solid rgba(239, 230, 214, 0.1); background: #120d0b; gap: 10px; }
   .is-step-3 .s05-target, .is-step-3 .s05-scope { left: 50%; top: 22%; }
