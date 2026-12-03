@@ -96,34 +96,13 @@
 .s00-gold { color: #f0a63a; text-shadow: 2px 3px 0 #5a3008, 0 0 18px rgba(255, 170, 60, 0.55); }
 .s00-line--2 { text-shadow: 2px 3px 0 var(--red-deep), 0 0 22px rgba(255, 170, 60, 0.25); }
 
-/* 지나간 문장: 위로 밀려 올라가며 작아진다 */
+/* 지나간 문장: 위로 밀려 올라가며 작아지다 사라진다 */
 .is-step-1 .s00-line--1 { opacity: 1; transform: translateY(-50%); transition-delay: 0.4s; }
 .is-step-2 .s00-line--1 { opacity: 0; transform: translateY(-50%) translateY(-14vh) scale(0.42); transition-delay: 0s; }
 .is-step-2 .s00-line--2 { opacity: 1; transform: translateY(-50%); transition-delay: 0.5s; }
 .is-step-3 .s00-line--2 { opacity: 0; transform: translateY(-50%) translateY(-14vh) scale(0.42); transition-delay: 0s; }
 .is-step-3 .s00-line--3 { opacity: 1; transform: translateY(-50%); transition-delay: 0.5s; }
 .is-go .s00-line--3 { opacity: 0; transform: translateY(-50%) scale(0.42); transition-delay: 0s; }
-
-.s00-past {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  top: 41%;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(13px, 1.35vw, 26px);
-  color: rgba(185, 172, 158, 0.6);
-  opacity: 0;
-  transform: translateY(-50%) translateY(10px);
-  transition: opacity 0.6s ease, transform 0.8s var(--ease);
-  pointer-events: none;
-}
-.is-step-2 .s00-past--1 { opacity: 1; transform: translateY(-50%); transition-delay: 0.3s; }
-.is-step-3 .s00-past--1 { opacity: 0; transform: translateY(-50%) translateY(-10px); transition-delay: 0s; }
-.is-step-3 .s00-past--2 { opacity: 1; transform: translateY(-50%); transition-delay: 0.3s; }
-.is-go .s00-past--2 { opacity: 0; transition-delay: 0s; }
-.s00-past--3 { top: 54%; color: rgba(185, 172, 158, 0.38); }
-.is-go .s00-past--3 { opacity: 1; transform: translateY(-50%); transition-delay: 0.3s; }
 
 /* ---------- 국경: 철조망 · 시작하기 ---------- */
 .s00-wire {
@@ -257,7 +236,6 @@
 
 @media (max-width: 640px) {
   .s00-line { font-size: 22px; }
-  .s00-past { font-size: 12px; }
   .s00-wire { top: 68%; }
 }
 @media (prefers-reduced-motion: reduce) {
