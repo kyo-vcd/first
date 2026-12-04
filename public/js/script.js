@@ -246,10 +246,22 @@
       // 멈추는 곳: 장면이 나타날 때, 그리고 문장이 바뀌는 단계마다 (작은 모션 · 버튼 · 지도 표시는 끊지 않는다)
       var lims = [s.lead * 0.5].concat(s.api.steps ? s.api.steps.map(px)
         : s.rest.slice(1).map(function (v, i) { return (s.rest[i] + v) / 2; }));
-      lims.forEach(function (v) { pts.push({ limit: Math.round(top + v), scene: s }); });
+      lims.forEach(function (v, i) {
+        // 넘어갈 때 도착할 곳: 이 상태의 멈춤 자리 (경계에 세우면 휴대폰의 스크롤 맞춤이 앞 상태로 되돌린다)
+        var end = i + 1 < lims.length ? lims[i + 1] : Infinity, to = v + 2;
+        s.rest.forEach(function (r) { if (to === v + 2 && r > v && r < end - 2) to = r; });
+        pts.push({ limit: Math.round(top + v), to: Math.round(top + to), scene: s });
+      });
     });
     pts.sort(function (a, b) { return a.limit - b.limit; });
     gate.pts = pts;
+    gate.rests = [];                                        // 모든 멈춤 자리 (문서 기준 px)
+    scenes.forEach(function (s) {
+      if (!s.rest) return;
+      var top = s.el.getBoundingClientRect().top + window.scrollY;
+      s.rest.forEach(function (r) { gate.rests.push(Math.round(top + r)); });
+    });
+    gate.rests.sort(function (a, b) { return a - b; });
     syncGate();
   }
 
@@ -329,21 +341,24 @@
   }
 
   /* 문장이 다 보인 상태에서 한 번 굴리거나 쓸면 다음 상태까지 부드럽게 넘어간다 */
-  function canGlide(now, dy) {
+  function canGlide(now, dy, touch) {
     var cur = gate.pts[gate.idx], next = gate.pts[gate.idx + 1], y = window.scrollY;
     if (!cur || !next || gate.gliding || isFree(now) || !canAdvance(now)) return false;
     var s = cur.scene;
     // 단계형 장면은 상태가 시간으로 재생되므로 늘 넘긴다. 스크롤 연동 장면(지도 · 타임라인)은 문장이 나온 상태에서만
-    if (s.api.update && s.textAt < Math.max(gate.at, s.stepAt || 0)) return false;
-    var gap = next.limit - y;
-    return gap > dy && gap < viewH() * 1.5;
+    // 휴대폰은 멈춤 자리마다 한 칸씩 넘긴다 (스크롤 맞춤이 늘 있으므로)
+    if (!touch && s.api.update && s.textAt < Math.max(gate.at, s.stepAt || 0)) return false;
+    var gap = next.limit - y;                               // (경계까지 거리로 판단, 도착은 멈춤 자리)
+    return gap > dy && (touch || gap < viewH() * 1.5);
   }
-  function glide() {
-    var to = gate.pts[gate.idx + 1].limit + 2, from = window.scrollY, t0 = performance.now(), d = 520;
+  function glide(touch) {
+    var to = gate.pts[gate.idx + 1].to, y0 = window.scrollY;
+    if (touch) gate.rests.some(function (r) { if (r > y0 + 8) { to = Math.min(to, r); return true; } });   // 바로 다음 멈춤 자리까지
+    var from = y0, t0 = performance.now(), d = 520;
     gate.gliding = true;
     (function step() {
       var k = Math.min(1, (performance.now() - t0) / d);
-      window.scrollTo({ top: from + (to - from) * (1 - Math.pow(1 - k, 3)), behavior: 'instant' });
+      window.scrollTo({ top: from + (to - from) * (1 - Math.pow(1 - k, 3)), behavior: 'auto' });
       if (k < 1) requestAnimationFrame(step); else gate.gliding = false;
     })();
   }
@@ -376,10 +391,10 @@
     if (gate.touchY0 == null || gate.touchY == null) return;
     var swipe = gate.touchY0 - gate.touchY;                 // 위로 쓸어 올린 거리
     gate.touchY0 = null;
-    if (swipe > 30 && canGlide(performance.now(), 0)) {
+    if (swipe > 30 && canGlide(performance.now(), 0, true)) {
       var html = document.documentElement;                  // 관성 스크롤을 끊고 다음 상태로
       html.style.overflow = 'hidden';
-      setTimeout(function () { html.style.overflow = ''; glide(); }, 30);
+      setTimeout(function () { html.style.overflow = ''; glide(true); }, 30);
     }
   }
   function onTouchMove(e) {
