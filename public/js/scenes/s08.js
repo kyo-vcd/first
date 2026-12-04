@@ -52,6 +52,12 @@
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       cx = w / 2; cy = h * 0.54;
       R = Math.min(h * 0.36, w * 0.44);              // 50km 반지름
+      // 제목(위)과 반경 슬라이더(아래) 사이에 들어가게 (원 가장자리의 들쭉날쭉함만큼 여유)
+      var cv = canvas.getBoundingClientRect(), k = h / (cv.height || h);
+      var title = $('.title-stack').getBoundingClientRect(), ctrl = $('.s08-radius').getBoundingClientRect();
+      if (title.height) R = Math.min(R, ((cy / k + cv.top) - title.bottom - 18) * k / 1.06);
+      if (ctrl.height) R = Math.min(R, (ctrl.top - (cy / k + cv.top) - 14) * k / 1.06);
+      R = Math.max(R, 60);
       var rnd = seeded(8);
       dots = [];
       for (var i = 0; i < DOTS; i++) {
