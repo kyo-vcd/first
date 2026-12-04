@@ -28,7 +28,6 @@
          update: function (progress) { … },    // (연동형) 매 프레임 호출
          resize: function () { … },            // (선택) 화면 크기 변경 시
          snaps: [0, 0.1, …],                   // (선택) 터치 화면 멈춤 지점 (기본: 상태마다 한가운데)
-         holds: [0.3, …],                      // (선택) 빠른 스크롤에서 잠깐 머물 곳 (스크롤 연동 장면)
          visible: function (on) { … }          // (선택) 화면에 보이기 시작 · 벗어남
        };
      });
@@ -225,14 +224,16 @@
 
   /* ---------- 빠른 스크롤 · 스와이프에도 상태를 건너뛰지 않게 ----------
      모든 장면의 상태를 차례로 늘어놓고(문서 기준 px), 아래로 스크롤할 때 다음 상태가
-     시작되는 위치(limit)를 넘으려면 지금 상태가 GATE_HOLD 만큼 보였어야 한다.
-     멈추는 곳은 장면이 나타날 때와 문장이 바뀌는 단계(steps)뿐이다. 단계 안의 작은 모션 · 버튼 ·
-     지도 표시처럼 스크롤에 따라 이어지는 것은 끊지 않는다.
+     시작되는 위치(limit)를 넘으려면 지금 상태의 문장이 다 나타나고 GATE_AFTER 가 지났어야 한다.
+     (글자가 든 요소의 transition 만 센다. 불빛 · 효과 · 버튼 · 지도 표시는 기다리지 않고 이어진다)
+     멈추는 곳은 장면이 나타날 때와 단계(steps)가 바뀔 때. 문장이 없는 단계는 바로 지나간다.
      아직이면 다음 상태 바로 앞에서 멈춘다. 휠 · 손가락 움직임은 미리 막고(preventDefault),
      관성 스크롤은 위치를 되돌린 뒤 잠깐 스크롤을 멈춰 끊는다.
      위로 스크롤할 때, 버튼 · 슬라이더로 이동할 때(Story.scrollToScene/Progress), Home · End 키,
      스크롤 막대 끌기, 새로고침 뒤 위치 복원은 막지 않는다. */
-  var GATE_HOLD = 1500;     // 문장 하나가 나타나 읽힐 만큼 머무는 시간
+  var GATE_AFTER = 300;     // 문장이 다 나타난 뒤 다음 상태로 넘어가기 전 쉬는 시간
+  var GATE_MIN = 120;       // 상태가 바뀐 직후 문장 모션이 시작되기를 기다리는 시간
+  var GATE_MAX = 4000;      // 끝을 못 받아도 이 시간이 지나면 넘어간다
   var gate = { pts: [], idx: -1, at: 0, freeUntil: 0, user: false, dragging: false, touchY: null, lastTouch: false };
 
   function buildGate() {
@@ -245,7 +246,6 @@
       // 멈추는 곳: 장면이 나타날 때, 그리고 문장이 바뀌는 단계마다 (작은 모션 · 버튼 · 지도 표시는 끊지 않는다)
       var lims = [s.lead * 0.5].concat(s.api.steps ? s.api.steps.map(px)
         : s.rest.slice(1).map(function (v, i) { return (s.rest[i] + v) / 2; }));
-      (s.api.holds || []).forEach(function (v) { lims.push(px(v)); });   // 스크롤 연동 장면이 정한 쉼표
       lims.forEach(function (v) { pts.push({ limit: Math.round(top + v), scene: s }); });
     });
     pts.sort(function (a, b) { return a.limit - b.limit; });
@@ -265,7 +265,33 @@
 
   /* 지금 상태가 충분히 보였는가 */
   function canAdvance(now) {
-    return !gate.pts[gate.idx] || now - gate.at >= GATE_HOLD;
+    var cur = gate.pts[gate.idx];
+    if (!cur) return true;
+    var s = cur.scene, since = now - gate.at;
+    if (since < GATE_MIN) return false;
+    if (since >= GATE_MAX) return true;
+    if (s.texting.length) return false;                                   // 문장이 나타나는 중
+    return now - Math.max(gate.at, s.textAt) >= GATE_AFTER || s.textAt < gate.at;
+  }
+
+  /* 문장 모션 (글자가 든 요소의 transition, 버튼 제외) 이 도는 중인지 센다 */
+  function isText(el) {
+    return el && !el.closest('button, a, input') && /\S/.test(el.textContent || '') && !el.querySelector('img, canvas, svg');
+  }
+  function watchText(s) {
+    s.texting = []; s.textAt = -1e9;
+    function drop(e) {
+      var n = s.texting.length;
+      for (var i = n - 1; i >= 0; i--) if (s.texting[i].t === e.target && s.texting[i].p === e.propertyName) s.texting.splice(i, 1);
+      if (n && !s.texting.length) { s.textAt = performance.now(); requestTick(); }
+    }
+    s.el.addEventListener('transitionrun', function (e) {
+      if (!isText(e.target)) return;
+      s.texting.push({ t: e.target, p: e.propertyName });
+      if (s.texting.length > 100) s.texting.shift();
+    });
+    s.el.addEventListener('transitionend', drop);
+    s.el.addEventListener('transitioncancel', drop);
   }
 
   /* 다음 상태가 시작되기 직전 위치 (아래로 갈 수 있는 끝) */
@@ -439,6 +465,7 @@
       if (!factory) return;
       var api = factory(el) || {};
       var s = { el: el, api: api, progress: -1, target: 0, step: -1, stepAt: 0, dirty: true, lead: 0, tail: 0, shown: null };
+      watchText(s);
       scenes.push(s);
       if (api.steps) applyStep(s, 0);
     });
