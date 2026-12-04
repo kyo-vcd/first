@@ -105,7 +105,15 @@ button, input, output { font: inherit; color: inherit; }
   pointer-events: none;
   transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s var(--ease);
 }
-.scene.is-out > .sticky-screen { transform: scale(0.985); }
+.scene.is-out > .sticky-screen {
+  transform: scale(0.985);
+  /* 사라지는 동안 제자리에 붙잡아 둔다: 빠르게 스크롤해도 반쯤 남은 화면이 위로 밀려 올라가지 않게 */
+  position: fixed;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s var(--ease), visibility 0s 0.9s;
+}
 .scene + .scene:not(.is-in) > .sticky-screen { transform: scale(1.03); }
 /* 아직 나타나지 않은 장면은 앞 장면 마지막 화면 위에 겹쳐 있으므로 클릭을 받지 않는다 (앞 장면의 버튼이 눌리게) */
 .scene + .scene:not(.is-in) { pointer-events: none; }
