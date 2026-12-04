@@ -458,7 +458,12 @@
     requestTick();
   }
 
+  // 새로고침하면 늘 첫 장면부터 (브라우저의 스크롤 위치 복원을 끈다)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('pageshow', function (e) { if (!e.persisted) window.scrollTo(0, 0); });
+
   function start() {
+    window.scrollTo(0, 0);
     var els = document.querySelectorAll('[data-scene]');
     Array.prototype.forEach.call(els, function (el) {
       var factory = factories[el.dataset.scene];
