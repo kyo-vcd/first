@@ -28,7 +28,7 @@
          update: function (progress) { … },    // (연동형) 매 프레임 호출
          resize: function () { … },            // (선택) 화면 크기 변경 시
          snaps: [0, 0.1, …],                   // (선택) 터치 화면 멈춤 지점 (기본: 상태마다 한가운데)
-         gate: { ms: 1400, gesture: true },    // (선택) 빠른 스크롤 멈춤: 상태가 보일 시간 · 한 번 굴릴 때마다 한 상태
+         gate: { gesture: true },              // (선택) 빠른 스크롤: 모션이 끝난 뒤에도 한 번 굴릴 때마다 한 상태
          visible: function (on) { … }          // (선택) 화면에 보이기 시작 · 벗어남
        };
      });
@@ -226,14 +226,17 @@
   /* ---------- 빠른 스크롤 · 스와이프에도 상태를 건너뛰지 않게 ----------
      모든 장면의 상태를 차례로 늘어놓고(문서 기준 px), 아래로 스크롤할 때 다음 상태가
      시작되는 위치(limit)를 넘으려면 지금 상태가 충분히 보였어야 한다:
-       - 기본: 지금 상태가 시작된 뒤 GATE_MS 가 지났을 것
-       - 장면이 gate: { ms, gesture: true } 를 주면(S00): 그 시간 + 새로 휠을 굴리거나 화면을 쓸었을 것
+       - 기본: 지금 상태의 모션(CSS transition)이 모두 끝나고 GATE_DELAY 가 지났을 것
+         (장면 안에서 도는 transition 을 transitionrun / end / cancel 로 센다)
+       - 장면이 gate: { gesture: true } 를 주면(S00): + 이 상태가 시작된 뒤 새로 휠을 굴리거나 화면을 쓸었을 것
          (한 번 굴리기 · 한 번 쓸기 = 상태 하나. 관성으로 이어지는 스크롤은 다음 상태로 넘기지 않는다)
      아직이면 다음 상태 바로 앞에서 멈춘다. 휠 · 손가락 움직임은 미리 막고(preventDefault),
      관성 스크롤은 위치를 되돌린 뒤 잠깐 스크롤을 멈춰 끊는다.
      위로 스크롤할 때, 버튼 · 슬라이더로 이동할 때(Story.scrollToScene/Progress), Home · End 키,
      스크롤 막대 끌기, 새로고침 뒤 위치 복원은 막지 않는다. */
-  var GATE_MS = 650;
+  var GATE_DELAY = 800;     // 모션이 끝난 뒤 다음 상태로 넘어가기 전 쉬는 시간 (글을 읽을 틈)
+  var GATE_MIN = 150;       // 상태가 바뀐 직후 transition 이 시작되기를 기다리는 시간
+  var GATE_MAX = 4000;      // transitionend 를 못 받아도 이 시간이 지나면 넘어간다
   var gate = { pts: [], idx: -1, at: 0, freeUntil: 0, user: false, gestureAt: 0, lastWheel: 0, dragging: false, touchY: null, lastTouch: false };
 
   function buildGate() {
@@ -247,7 +250,7 @@
       s.rest.forEach(function (v, i) {
         var limit = i === 0 ? s.lead * 0.5                     // 장면이 나타나는 위치 (전환 구간 가운데)
           : bounds ? bounds[i - 1] : (s.rest[i - 1] + v) / 2;  // 다음 상태가 시작되는 위치
-        pts.push({ limit: Math.round(top + limit), ms: g.ms || GATE_MS, gesture: !!g.gesture });
+        pts.push({ limit: Math.round(top + limit), scene: s, gesture: !!g.gesture });
       });
     });
     pts.sort(function (a, b) { return a.limit - b.limit; });
@@ -269,8 +272,30 @@
   function canAdvance(now) {
     var cur = gate.pts[gate.idx];
     if (!cur) return true;
-    if (now - gate.at < cur.ms) return false;
-    return !cur.gesture || gate.gestureAt > gate.at + cur.ms * 0.5;   // 상태가 거의 다 나타난 뒤 새로 시작한 동작
+    var s = cur.scene, since = now - gate.at;
+    if (since < GATE_MIN) return false;
+    if (since < GATE_MAX) {
+      if (s.moving.length) return false;                                  // 모션 진행 중
+      if (now - Math.max(gate.at, s.movedAt) < GATE_DELAY) return false;  // 모션이 끝난 뒤 잠깐 쉰다
+    }
+    return !cur.gesture || gate.gestureAt > gate.at;    // 이 상태가 시작된 뒤 새로 굴리거나 쓸었을 것
+  }
+
+  /* 장면 안에서 도는 transition (모션이 끝났는지 알기 위해) */
+  function watchMotion(s) {
+    s.moving = []; s.movedAt = 0;
+    function drop(e) {
+      for (var i = s.moving.length - 1; i >= 0; i--) {
+        if (s.moving[i].t === e.target && s.moving[i].p === e.propertyName) s.moving.splice(i, 1);
+      }
+      if (!s.moving.length) { s.movedAt = performance.now(); requestTick(); }
+    }
+    s.el.addEventListener('transitionrun', function (e) {
+      s.moving.push({ t: e.target, p: e.propertyName });
+      if (s.moving.length > 200) s.moving.shift();
+    });
+    s.el.addEventListener('transitionend', drop);
+    s.el.addEventListener('transitioncancel', drop);
   }
 
   /* 다음 상태가 시작되기 직전 위치 (아래로 갈 수 있는 끝) */
@@ -448,6 +473,7 @@
       if (!factory) return;
       var api = factory(el) || {};
       var s = { el: el, api: api, progress: -1, target: 0, step: -1, stepAt: 0, dirty: true, lead: 0, tail: 0, shown: null };
+      watchMotion(s);
       scenes.push(s);
       if (api.steps) applyStep(s, 0);
     });
