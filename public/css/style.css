@@ -82,6 +82,8 @@ button, input, output { font: inherit; color: inherit; }
    구간 가운데를 지나면 js 가 앞 장면에 .is-out, 이 장면에 .is-in 을 붙이고,
    앞 장면이 0.9초에 걸쳐 물러나며 사라지는 동안 이 장면이 1.1초에 걸쳐 겹쳐 나타난다 (크로스페이드).
    전환 구간은 장면 안 상태 하나와 비슷한 길이 (js 의 XFADE 와 같게). */
+/* 스크롤 위치 자동 보정 끔: 사라지는 장면을 제자리에 붙잡을 때 브라우저가 스크롤을 되돌려 전환이 반복되지 않게 */
+html { overflow-anchor: none; }
 :root { --xfade: 36vh; --view: 100vh; }
 @supports (height: 100lvh) { :root { --xfade: 36lvh; --view: 100lvh; } }
 @media (pointer: coarse) {

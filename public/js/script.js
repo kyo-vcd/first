@@ -267,11 +267,13 @@
   function canAdvance(now) {
     var cur = gate.pts[gate.idx];
     if (!cur) return true;
-    var s = cur.scene, since = now - gate.at;
-    if (since < GATE_MIN) return false;
-    if (since >= GATE_MAX) return true;
+    var s = cur.scene;
+    if (now - gate.at >= GATE_MAX) return true;
+    if (s.api.steps && s.want !== s.step) return false;                  // 장면이 아직 이 상태를 그리지 않았다
+    var start = Math.max(gate.at, s.stepAt || 0);                         // 상태가 실제로 바뀐 때부터
+    if (now - start < GATE_MIN) return false;
     if (s.texting.length) return false;                                   // 문장이 나타나는 중
-    return now - Math.max(gate.at, s.textAt) >= GATE_AFTER || s.textAt < gate.at;
+    return s.textAt < start || now - s.textAt >= GATE_AFTER;
   }
 
   /* 문장 모션 (글자가 든 요소의 transition, 버튼 제외) 이 도는 중인지 센다 */
@@ -390,7 +392,8 @@
       var rect = { top: r.top + over, bottom: r.bottom + over, height: r.height };
       // 장면 전환: 겹치는 구간의 가운데를 지나면 앞 장면 → 이 장면 (화면 밖 장면도 갱신해 값이 남지 않게)
       if (s.lead) {
-        var shown = -rect.top >= s.lead * 0.5;
+        // 한 번 나타난 뒤에는 조금(24px) 되돌아가는 정도로는 전환을 취소하지 않는다
+        var shown = -rect.top >= s.lead * 0.5 - (s.shown ? 24 : 0);
         if (shown !== s.shown) {
           s.shown = shown;
           s.el.classList.toggle('is-in', shown);
@@ -409,7 +412,7 @@
       // 단계형: 스크롤 위치가 정한 상태로 한 칸씩 간다 (전환 속도는 CSS 가 정함).
       // 빠르게 지나가도 상태 사이에 STEP_GAP_MS 를 두어 전환이 겹치거나 중간에 끊기지 않는다.
       if (s.api.steps) {
-        var want = stepOf(s.target, s.api.steps);
+        var want = s.want = stepOf(s.target, s.api.steps);
         if (want !== s.step) {
           if (s.dirty || util.reducedMotion || s.step < 0) {
             applyStep(s, want);
