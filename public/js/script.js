@@ -231,7 +231,7 @@
      관성 스크롤은 위치를 되돌린 뒤 잠깐 스크롤을 멈춰 끊는다.
      위로 스크롤할 때, 버튼 · 슬라이더로 이동할 때(Story.scrollToScene/Progress), Home · End 키,
      스크롤 막대 끌기, 새로고침 뒤 위치 복원은 막지 않는다. */
-  var GATE_AFTER = 300;     // 문장이 다 나타난 뒤 다음 상태로 넘어가기 전 쉬는 시간
+  var GATE_AFTER = 100;     // 문장이 다 나타난 뒤 다음 상태로 넘어가기 전 쉬는 시간
   var GATE_MIN = 120;       // 상태가 바뀐 직후 문장 모션이 시작되기를 기다리는 시간
   var GATE_MAX = 4000;      // 끝을 못 받아도 이 시간이 지나면 넘어간다
   var gate = { pts: [], idx: -1, at: 0, freeUntil: 0, user: false, dragging: false, touchY: null, lastTouch: false };

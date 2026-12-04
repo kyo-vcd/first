@@ -116,7 +116,7 @@
   height: 24px;
   margin-top: -9px;
   border: 0;
-  background: url("../../images/s01/thumb.png") center / contain no-repeat;   /* 핏방울 */
+  background: url("../../images/s01/thumb.webp") center / contain no-repeat;   /* 핏방울 */
 }
 
 .s01-amount::-moz-range-track { height: 4px; border-radius: 2px; background: #d9cfbf; }
@@ -126,7 +126,7 @@
   height: 24px;
   border: 0;
   border-radius: 0;
-  background: url("../../images/s01/thumb.png") center / contain no-repeat;
+  background: url("../../images/s01/thumb.webp") center / contain no-repeat;
 }
 
 .s01-amount:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
@@ -247,17 +247,17 @@
   border-bottom: 0;
 }
 
-/* 바닥 선에서 흘러내린 자국 (images/s01/drip_1~3.png) */
+/* 바닥 선에서 흘러내린 자국 (images/s01/drip_1~3.webp) */
 .s01-drip {
   position: absolute;
   top: calc(100% - 1px);
   width: 5px;
   height: calc(var(--h, 18px) + 6px);
   margin-left: -1px;
-  background: url("../../images/s01/drip_1.png") top center / 100% 100% no-repeat;
+  background: url("../../images/s01/drip_1.webp") top center / 100% 100% no-repeat;
 }
 
-.s01-drip--long { background-image: url("../../images/s01/drip_2.png"); }
+.s01-drip--long { background-image: url("../../images/s01/drip_2.webp"); }
 
 .s01-coins {
   position: absolute;

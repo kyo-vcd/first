@@ -53,9 +53,9 @@ SCENE 01의 배경 · 바닥 · 동전이 이 방식으로 만들어졌다 (결�
 
 | 파일 | 방식 | 비고 |
 | --- | --- | --- |
-| `images/bg.jpg` | Codex 1차 | 시안 전체 + 위쪽 확대를 참고, 색 (21,17,16)에 맞춤 |
-| `images/floor.png` | Codex 2차 | "fine uniform grain, no cloudy blotches", 색 (83,26,21), 입자 대비 2배, 이음매 제거 |
+| `images/bg.webp` | Codex 1차 | 시안 전체 + 위쪽 확대를 참고, 색 (21,17,16)에 맞춤 |
+| `images/floor.webp` | Codex 2차 | "fine uniform grain, no cloudy blotches", 색 (83,26,21), 입자 대비 2배, 이음매 제거 |
 | `images/s01/coin_gold_1~4.png`, `coin_blood_1·4.png` | Codex 2차 | 금화 생성 → 같은 시트를 편집해 핏자국, 색 (160,119,52), 선명하게 |
-| `images/s01/stamp.png`, `thumb.png`, `drip_1·2.png` | ChatGPT 웹 (처음 방식) | `docs/image_prompts.md`, 원본 `docs/ref/images/assets/` |
+| `images/s01/stamp.webp`, `thumb.webp`, `drip_1·2.webp` | ChatGPT 웹 (처음 방식) | `docs/image_prompts.md`, 원본 `docs/ref/images/assets/` |
 
 다시 만들기: `python3 docs/ref/images/assets/codex/process.py` (numpy, Pillow 필요)

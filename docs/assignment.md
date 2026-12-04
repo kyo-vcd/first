@@ -36,7 +36,7 @@
 검토 · 배포: 장면 하나를 만들 때마다 데스크톱 · 노트북 · 휴대폰 크기로 실행해 확인 → 커밋 → GitHub Pages 배포 → 배포 주소에서 다시 확인 (git 이력).
 
 파일 이름 규칙 (강의안 2쪽): `index.html` 필수, 이미지는 폴더에, 한글 · 띄어쓰기 금지, 여러 단어는 camelCase 또는 snake_case.
-→ 적용함: 이미지 폴더 `images/`, 파일 · 폴더 이름은 모두 snake_case (예: `images/s01/coin_gold_1.png`, `fonts/noto_sans_kr_400.woff2`, `docs/ref/images/mockup/`).
+→ 적용함: 이미지 폴더 `images/`, 파일 · 폴더 이름은 모두 snake_case (예: `images/s01/coin_gold_1.webp`, `fonts/noto_sans_kr_400.woff2`, `docs/ref/images/mockup/`).
 
 ## class11 (11주차)
 

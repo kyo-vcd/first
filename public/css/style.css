@@ -111,7 +111,7 @@ button, input, output { font: inherit; color: inherit; }
 .scene + .scene:not(.is-in) { pointer-events: none; }
 
 /* 스크롤 구간 동안 화면에 고정되는 영역
-   배경: 탄 종이 같은 검은 바탕 이미지 (images/bg.jpg — 입자 · 긁힌 자국 · 위쪽 물방울 무늬 포함) */
+   배경: 탄 종이 같은 검은 바탕 이미지 (images/bg.webp — 입자 · 긁힌 자국 · 위쪽 물방울 무늬 포함) */
 @supports (height: 100svh) {
   :root { --toolbar: calc(100lvh - 100svh); }
 }
@@ -126,7 +126,7 @@ button, input, output { font: inherit; color: inherit; }
   height: 100lvh;
   overflow: hidden;
   isolation: isolate;
-  background: #16110f url("../images/bg.jpg") center / cover no-repeat;
+  background: #16110f url("../images/bg.webp") center / cover no-repeat;
 }
 
 /* 화면 아래 붉은 바닥과 철조망 (images/floor.webp, 가로로 이어 붙임) */

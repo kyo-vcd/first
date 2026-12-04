@@ -108,7 +108,7 @@
       r: 10,
       dpr: 1,
       sprites: null,
-      coinImgs: null,            // 불러온 동전 이미지 (images/s01/coin_*.png)
+      coinImgs: null,            // 불러온 동전 이미지 (images/s01/coin_*.webp)
       mix: 0, mixFrom: 0, mixTo: 0, mixStart: 0,   // 동전 강조 정도 0~1 (시간 기반 전환)
       raf: 0,
       last: 0,
@@ -244,7 +244,7 @@
           state.coinImgs = imgs;
           if (state.sprites) { buildSprites(); render(); }
         };
-        img.src = 'images/s01/coin_' + name + '.png';
+        img.src = 'images/s01/coin_' + name + '.webp';
         return img;
       });
     }

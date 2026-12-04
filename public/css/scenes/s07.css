@@ -13,7 +13,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("../../images/bg.jpg") center / cover;
+  background: url("../../images/bg.webp") center / cover;
   opacity: 0.45;
   pointer-events: none;
 }

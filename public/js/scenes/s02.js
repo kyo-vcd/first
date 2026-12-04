@@ -33,7 +33,7 @@
       area: function (w, h) { return { x: w * (0.25 + Math.random() * 0.55), y: h * (0.5 + Math.random() * 0.4) }; }
     });
 
-    var imgs = COIN_SRC.map(function (n) { var i = new Image(); i.src = 'images/s01/coin_' + n + '.png'; return i; });
+    var imgs = COIN_SRC.map(function (n) { var i = new Image(); i.src = 'images/s01/coin_' + n + '.webp'; return i; });
     var coins = [];          // 동전 더미 (흩어지면 날아감)
     var sparks = [];
     var made = false, raf = 0, last = 0, w = 0, h = 0, dpr = 1, r = 12;
