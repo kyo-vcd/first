@@ -4,14 +4,14 @@
    부모 영역 : .scene-01  (스크롤 구간 250vh)
    고정 화면 : .scene-01 > .sticky-screen
    상태 클래스: js/script.js 가 스크롤 진행률에 따라 .scene-01 에
-              is-step-1 ~ is-step-3 를 누적해서 붙인다.
+              is-step-1 ~ is-step-2 를 누적해서 붙인다.
               보이는 변화는 아래 transition 이 항상 같은 시간으로 재생한다.
    순서 규칙 : 사라지는 요소가 먼저, 나타나는 요소는 transition-delay 로 뒤에.
               되돌아갈 때는 기본 규칙의 delay 가 쓰이므로 순서가 거꾸로 된다.
    ========================================================= */
 
 .scene-01 {
-  --scene-length: 230vh;    /* 상태마다 스크롤 3~4번이면 다음 상태로 넘어가도록 */
+  --scene-length: 185vh;    /* 상태마다 스크롤 3~4번이면 다음 상태로 넘어가도록 */
   --s01-shift: 0px;          /* 컨트롤이 사라진 뒤 제목·수조가 이동할 거리 (JS) */
   --s01-field-offset: 0px;   /* 86% 수조를 가운데로 옮길 거리 (JS) */
   --s01-box-h: 86%;          /* 수조 틀 높이 (위쪽은 비율 숫자 자리) */
@@ -22,7 +22,7 @@
 
 /* 터치 화면: 한 번 쓸 때 움직이는 거리가 길어 상태 사이를 넓힌다 (상태 하나 ≈ 화면 80%) */
 @media (pointer: coarse) {
-  .scene-01 { --scene-length: 320vh; }
+  .scene-01 { --scene-length: 255vh; }
 }
 
 .scene-01 .sticky-screen {
@@ -297,30 +297,6 @@
   transition: opacity var(--t) ease;
 }
 
-/* ---------- 다음 장면으로 잇는 질문 ---------- */
-
-.s01-next {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  top: 50%;
-  margin-top: -1.45em;
-  text-align: center;
-  font-size: clamp(20px, 2.4vw, 46px);
-  font-weight: 900;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-  color: var(--fg);
-  text-shadow: 2px 3px 0 var(--red-deep);
-  filter: url(#fx-grain);
-  opacity: 0;
-  transform: translateY(24px);
-  pointer-events: none;
-  transition: opacity var(--t) ease, transform var(--t) var(--ease);
-}
-
-.s01-next em { color: var(--gold); }
-
 .s01-hint { transition: opacity 0.4s; color: var(--fg-soft); }
 
 
@@ -416,22 +392,9 @@
   transition-delay: 0.55s;
 }
 
-/* ---------- step 3 : 다음 장면 질문 ---------- */
-
-/* 수조가 아래로 물러나며 어두워진다 */
-.is-step-3 .s01-stage {
-  opacity: 0.12;
-  transform: translateY(40%);
-}
-
 /* 결과 확인(STATE 04)부터 비율 숫자는 빠진다 (시안) */
 .is-step-2 .s01-tank--field .s01-tank-rate { opacity: 0; transition-delay: 0s; }
 
-.is-step-3 .s01-next {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.4s;
-}
 
 /* 동전이 떨어지는 동안에는 배지를 띄우지 않는다 (쌓인 뒤 등장) */
 .is-dropping .s01-tank-badge { opacity: 0; transition-delay: 0s; }

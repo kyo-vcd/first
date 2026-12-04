@@ -44,6 +44,7 @@
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       if (made) return;
+      if (fromTank()) { draw(); return; }
       var n = Math.min(140, Math.round(86 * Math.sqrt(Story.shared.amount / 10000)));
       var sw = stage.clientWidth;
       r = Math.max(6, sw * 0.018);
@@ -63,15 +64,40 @@
       draw();
     }
 
+    /* SCENE 01 의 86% 수조 동전을 같은 화면 위치 그대로 이어 받는다 */
+    var tankR = 0;
+    function fromTank() {
+      var t = Story.shared.tankCoins && Story.shared.tankCoins();
+      if (!t || !t.coins.length) { tankR = 0; return false; }
+      var cr = canvas.getBoundingClientRect(), k = w / (cr.width || w);
+      tankR = t.size / 2 * k;
+      coins = t.coins.map(function (c, i) {
+        return { x: (c.x - cr.left) * k, y: (c.y - cr.top) * k, vx: 0, vy: 0, a: 1, rot: 0, vr: 0, img: c.img };
+      });
+      // 무대(canvas) 밖으로 나가면(휴대폰처럼 배치가 다를 때) 줄여서 무대 아래쪽 가운데에 맞춘다
+      var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      coins.forEach(function (c) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); });
+      x0 -= tankR; x1 += tankR; y0 -= tankR; y1 += tankR;
+      if (x0 < 0 || y0 < 0 || x1 > w || y1 > h) {
+        var f = Math.min(1, w * 0.9 / (x1 - x0), h * 0.6 / (y1 - y0));
+        var bx = w / 2, by = h * 0.92;                    // 새 자리: 가운데, 아래
+        var cx0 = (x0 + x1) / 2;
+        coins.forEach(function (c) { c.x = bx + (c.x - cx0) * f; c.y = by - (y1 - c.y) * f; });
+        tankR *= f;
+      }
+      return true;
+    }
+
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       coins.forEach(function (c) {
         if (c.a <= 0) return;
         ctx.globalAlpha = c.a;
-        if (c.img.complete && c.img.naturalWidth) {
+        if (c.img.getContext || (c.img.complete && c.img.naturalWidth)) {   // SCENE 01 에서 받은 동전은 canvas
           ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
-          ctx.drawImage(c.img, -r, -r, r * 2, r * 2);
+          var cr = tankR || r;
+          ctx.drawImage(c.img, -cr, -cr, cr * 2, cr * 2);
           ctx.restore();
         } else {
           ctx.fillStyle = '#c99630'; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.fill();
@@ -149,7 +175,8 @@
         $('.s02-title--next').setAttribute('aria-hidden', step >= 3 ? 'false' : 'true');
       },
       resize: function () { layoutPile(); dust.resize(); },
-      visible: function (on) { if (on) dust.start(); else dust.stop(); }
+      visible: function (on) { if (on) dust.start(); else dust.stop(); },
+      shown: function (on) { if (on && !made) layoutPile(); }   // 화면에 나타날 때 SCENE 01 의 동전을 이어 받는다
     };
   });
 })();

@@ -29,6 +29,7 @@
          resize: function () { … },            // (선택) 화면 크기 변경 시
          snaps: [0, 0.1, …],                   // (선택) 터치 화면 멈춤 지점 (기본: 상태마다 한가운데)
          visible: function (on) { … }          // (선택) 화면에 보이기 시작 · 벗어남
+         shown: function (on) { … }            // (선택) 장면 전환으로 나타남 · 사라짐 (.is-in)
        };
      });
 
@@ -448,6 +449,7 @@
           s.el.classList.toggle('is-in', shown);
           var prev = scenes[scenes.indexOf(s) - 1];
           if (prev) prev.el.classList.toggle('is-out', shown);
+          if (s.api.shown) s.api.shown(shown);
         }
       }
 

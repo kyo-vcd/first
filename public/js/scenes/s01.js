@@ -11,15 +11,13 @@
      .s01-tank (--field / --fund / --ops)   86% · 10% · 4% 수조
      .s01-coins                             수조마다 동전을 그리는 canvas
      .s01-tank-badge                        86% 동전 산 위 금액 배지
-     .s01-next                              다음 장면으로 잇는 질문
 
    상태 (진행률이 경계를 넘으면 .scene-01 에 is-step-N 클래스가 붙고,
          보이는 변화는 css/scenes/s01.css 의 transition 이 같은 속도로 재생한다)
      step 0  ~0.15   STATE 01·02  금액 선택, 후원하기 → 동전 낙하 (클릭)
-     step 1  0.15~   STATE 03     분배 확인: 86% 금빛 강조, 10%·4% 어둡게, 제목 교체, 배지
-     step 2  0.40~   STATE 04     결과 확인: 옆 수조가 사라지고 86% 수조가 가운데로, 결과 제목
-     step 3  0.65~   다음 장면    수조가 물러나고 "8,600원은 어떤 물품이 될까요?" 질문
-     step 4  0.90~   장면 끝      화면이 어두워진다
+     step 1  0.24~   STATE 03     분배 확인: 86% 금빛 강조, 10%·4% 어둡게, 제목 교체, 배지
+     step 2  0.62~   STATE 04     결과 확인: 옆 수조가 사라지고 86% 수조가 가운데로, 결과 제목
+     (결과 확인 다음은 바로 SCENE 02. 86% 수조의 동전이 그 자리 그대로 SCENE 02 로 이어진다 — Story.shared.tankCoins)
    버튼을 누르지 않고 step 1 에 들어오면 기본 금액으로 동전을 빠르게 떨어뜨린다.
    위로 스크롤하면 이전 상태 클래스로 돌아가 변화가 거꾸로 재생된다.
    ========================================================= */
@@ -29,7 +27,7 @@
 
   var u = Story.util;
 
-  var STEPS = [0.17, 0.45, 0.73];
+  var STEPS = [0.24, 0.62];
 
   var DROP_MS = 1600;     // 버튼으로 후원할 때 동전이 모두 떨어지는 시간
   var AUTO_DROP_MS = 700; // 스크롤로 자동 후원할 때
@@ -553,6 +551,20 @@
       e.preventDefault();
       if (!state.dropping) donate('click');
     });
+
+    /* SCENE 02 가 이어 받는 86% 수조의 동전 (화면 기준 좌표). 결과 확인 상태가 아니면 null */
+    Story.shared.tankCoins = function () {
+      if (!state.donated || state.step < 2 || !state.sprites) return null;
+      var rect = field.canvas.getBoundingClientRect();
+      if (!rect.width || !field.w) return null;
+      var k = rect.width / field.w, s = state.sprites, over = s[field.target];
+      return {
+        size: s.gold[0].size * k,
+        coins: field.coins.filter(function (c) { return c.state !== 0; }).map(function (c) {
+          return { x: rect.left + c.x * k, y: rect.top + c.y * k, img: (state.mix > 0.5 && over ? over : s.gold)[c.v].img };
+        })
+      };
+    };
 
     return {
       steps: STEPS,
