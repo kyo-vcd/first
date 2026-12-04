@@ -278,7 +278,7 @@
       if (s.moving.length) return false;                                  // 모션 진행 중
       if (now - Math.max(gate.at, s.movedAt) < GATE_DELAY) return false;  // 모션이 끝난 뒤 잠깐 쉰다
     }
-    return !cur.gesture || gate.gestureAt > gate.at;    // 이 상태가 시작된 뒤 새로 굴리거나 쓸었을 것
+    return !cur.gesture || gate.gestureAt > gate.at || since >= GATE_MAX;    // 이 상태가 시작된 뒤 새로 굴리거나 쓸었을 것
   }
 
   /* 장면 안에서 도는 transition (모션이 끝났는지 알기 위해) */
