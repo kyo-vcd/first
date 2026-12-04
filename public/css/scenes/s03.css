@@ -201,7 +201,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--top-space) + 8vh);
+  top: calc(var(--top-space) + 12vh);
   z-index: 4;
   width: min(920px, 90vw, 120vh);                     /* 세로가 짧은 화면에서도 질문 문구와 겹치지 않게 */
   min-height: calc(min(920px, 90vw, 120vh) * 0.41);
