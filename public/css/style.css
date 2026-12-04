@@ -80,7 +80,7 @@ button, input, output { font: inherit; color: inherit; }
 
 /* 장면 전환: 두 번째 장면부터 앞 장면의 마지막 화면(100vh)과 전환 구간(--xfade)만큼 겹쳐 놓는다.
    구간 가운데를 지나면 js 가 앞 장면에 .is-out, 이 장면에 .is-in 을 붙이고,
-   앞 장면이 먼저 사라진 뒤(0.35초) 이 장면이 나타난다(0.5초) — 장면 안 상태 전환처럼 시간으로 재생.
+   앞 장면이 0.9초에 걸쳐 물러나며 사라지는 동안 이 장면이 1.1초에 걸쳐 겹쳐 나타난다 (크로스페이드).
    전환 구간은 장면 안 상태 하나와 비슷한 길이 (js 의 XFADE 와 같게). */
 :root { --xfade: 36vh; --view: 100vh; }
 @supports (height: 100lvh) { :root { --xfade: 36lvh; --view: 100lvh; } }
@@ -96,15 +96,16 @@ button, input, output { font: inherit; color: inherit; }
 }
 .scene + .scene:last-of-type { height: calc(var(--scene-length, 300vh) + var(--xfade)); }
 
-/* 나타날 때: 앞 장면이 사라질 시간(0.35초) 뒤에 */
-.scene > .sticky-screen { transition: opacity 0.5s ease 0.35s, transform 0.7s var(--ease) 0.35s; }
-/* 사라질 때: 바로 */
+/* 나타날 때: 앞 장면이 사라지는 동안 겹쳐서 서서히 (크로스페이드) */
+.scene > .sticky-screen { transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.15s, transform 1.6s var(--ease) 0.15s; }
+/* 사라질 때: 조금 물러나며 서서히 */
 .scene.is-out > .sticky-screen,
 .scene + .scene:not(.is-in) > .sticky-screen {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s var(--ease);
 }
+.scene.is-out > .sticky-screen { transform: scale(0.985); }
 .scene + .scene:not(.is-in) > .sticky-screen { transform: scale(1.03); }
 /* 아직 나타나지 않은 장면은 앞 장면 마지막 화면 위에 겹쳐 있으므로 클릭을 받지 않는다 (앞 장면의 버튼이 눌리게) */
 .scene + .scene:not(.is-in) { pointer-events: none; }
