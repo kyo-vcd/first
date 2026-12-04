@@ -103,7 +103,6 @@
 
     return {
       steps: [0.72, 0.86],
-      gate: { at: HITS.map(function (h) { return h.m / 1440 * DAY_END; }).concat([0.72, 0.86]) },   // 공격 하나하나가 한 상태
       snaps: [0, 0.066, 0.132, 0.198, 0.264, 0.33, 0.396, 0.462, 0.528, 0.594, 0.68, 0.79, 0.93],
       update: update,
       onStep: function (step, prev) {

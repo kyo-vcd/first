@@ -35,7 +35,6 @@
 
     return {
       steps: [0.22, 0.5, 0.78],
-      gate: { gesture: true },   // 문장 · 버튼 모션이 끝난 뒤, 휠을 다시 굴리거나 다시 쓸어야 다음 문장으로
       resize: function () { dust.resize(); },
       visible: function (on) { if (on) dust.start(); else dust.stop(); }
     };
