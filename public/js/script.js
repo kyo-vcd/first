@@ -246,10 +246,17 @@
       var top = s.el.getBoundingClientRect().top + window.scrollY;
       var total = Math.max(0, s.el.offsetHeight - viewH() - s.lead - s.tail);
       var g = s.api.gate || {};
-      var bounds = (s.api.steps && !s.api.snaps) ? s.api.steps.map(function (v) { return s.lead + v * total; }) : null;
+      var px = function (v) { return s.lead + v * total; };
+      var steps = (s.api.steps || []).map(px);
       s.rest.forEach(function (v, i) {
-        var limit = i === 0 ? s.lead * 0.5                     // 장면이 나타나는 위치 (전환 구간 가운데)
-          : bounds ? bounds[i - 1] : (s.rest[i - 1] + v) / 2;  // 다음 상태가 시작되는 위치
+        var limit;
+        if (i === 0) limit = s.lead * 0.5;                     // 장면이 나타나는 위치 (전환 구간 가운데)
+        else if (g.at) limit = px(g.at[i - 1]);                // 장면이 정한 상태 경계 (새 정보가 나타나는 곳)
+        else if (!s.api.snaps) limit = steps[i - 1];           // 다음 상태가 시작되는 위치
+        else {                                                 // 멈춤 자리 사이 가운데, 그 사이에 단계가 바뀌면 거기
+          limit = (s.rest[i - 1] + v) / 2;
+          steps.forEach(function (b) { if (b > s.rest[i - 1] && b <= v) limit = Math.min(limit, b); });
+        }
         pts.push({ limit: Math.round(top + limit), scene: s, gesture: !!g.gesture });
       });
     });
