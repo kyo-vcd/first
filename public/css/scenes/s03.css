@@ -254,7 +254,7 @@
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: calc(26% + var(--toolbar));
+  bottom: calc(13% + var(--toolbar));                 /* 병원 아래 땅 위: 그림과 겹치지 않게 */
   z-index: 4;
   margin: 0;
   text-align: center;
@@ -271,7 +271,7 @@
 
 @media (max-width: 640px) {
   .s03-card { width: 94vw; padding: 5% 8%; }
-  .s03-question { bottom: calc(34% + var(--toolbar)); }
+  .s03-question { bottom: calc(12% + var(--toolbar)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .s03-bg, .s03-smoke, .s03-flame, .s03-zone { animation: none !important; }

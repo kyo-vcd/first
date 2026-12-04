@@ -270,8 +270,14 @@
 @media (min-width: 761px) and (max-width: 1019px) { .s06-intro-title { white-space: normal; } }   /* 기록 패널이 좁은 화면에서만 줄바꿈 */
 @media (max-width: 760px) {
   .s06-building { left: 2%; width: 96vw; bottom: auto; top: calc(var(--top-space) + 25vh); }
-  .s06-panel { left: var(--gutter); right: var(--gutter); width: auto; height: auto; top: calc(var(--top-space) + 25vh + 40vw); bottom: calc(120px + var(--toolbar)); }
-  .s06-panel { padding: 14px 16px; gap: 8px; }
+  .s06-panel { left: var(--gutter); right: var(--gutter); width: auto; height: auto; top: calc(var(--top-space) + 25vh + 35vw); bottom: calc(112px + var(--toolbar)); }
+  .s06-panel { padding: 10px 16px; gap: 6px; }
+  .s06-panel .scene-panel-label { margin-bottom: 2px; }
+  .s06-log { gap: 4px; }
+  .s06-log li { font-size: 12px; line-height: 1.4; gap: 8px; }
+  .s06-quote { padding: 8px 12px; }
+  .s06-quote small { margin-bottom: 2px; }
+  .s06-quote p { font-size: 13px; line-height: 1.35; }
   .s06-toll-num { font-size: 52px; margin-bottom: 2px; }
   .s06-toll dl { row-gap: 4px; font-size: 13px; }
   .s06-toll dt, .s06-toll dd { padding-bottom: 4px; }
