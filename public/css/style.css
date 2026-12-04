@@ -7,11 +7,11 @@
    ========================================================= */
 
 /* 글꼴: Noto Sans KR (public/fonts, 페이지에 쓰인 글자만 포함 → tools/build_fonts.py) */
-@font-face { font-family: "Noto Sans KR"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_400.woff2?v=2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_500.woff2?v=2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_700.woff2?v=2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 800; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_800.woff2?v=2") format("woff2"); }
-@font-face { font-family: "Noto Sans KR"; font-weight: 900; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_900.woff2?v=2") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_400.woff2?v=3") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_500.woff2?v=3") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_700.woff2?v=3") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 800; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_800.woff2?v=3") format("woff2"); }
+@font-face { font-family: "Noto Sans KR"; font-weight: 900; font-style: normal; font-display: swap; src: url("../fonts/noto_sans_kr_900.woff2?v=3") format("woff2"); }
 
 :root {
   /* 시안 색: 탄 종이 같은 검은 배경, 크림색 글자, 선명한 피 빨강, 낡은 금 */
