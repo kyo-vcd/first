@@ -28,6 +28,7 @@
          update: function (progress) { … },    // (연동형) 매 프레임 호출
          resize: function () { … },            // (선택) 화면 크기 변경 시
          snaps: [0, 0.1, …],                   // (선택) 터치 화면 멈춤 지점 (기본: 상태마다 한가운데)
+         gate: { ms: 1400, gesture: true },    // (선택) 빠른 스크롤 멈춤: 상태가 보일 시간 · 한 번 굴릴 때마다 한 상태
          visible: function (on) { … }          // (선택) 화면에 보이기 시작 · 벗어남
        };
      });
@@ -223,62 +224,128 @@
   }
 
   /* ---------- 빠른 스크롤 · 스와이프에도 상태를 건너뛰지 않게 ----------
-     모든 장면의 상태 지점(위 rest, 문서 기준 px)을 차례로 늘어놓고,
-     아래로 스크롤할 때는 다음 지점까지만 갈 수 있게 한다. 그 지점에 닿으면
-     GATE_MS 뒤에야 그다음 지점으로 넘어갈 수 있다 (그 사이 전환이 재생된다).
-     천천히 스크롤하면 걸리지 않고, 세게 쓸거나 휠을 빠르게 돌리면 상태마다 한 번씩 멈춘다.
-     위로 스크롤할 때, 버튼 · 슬라이더로 이동할 때(Story.scrollToScene/Progress), 한 번에 크게 뛸 때는 막지 않는다. */
+     모든 장면의 상태를 차례로 늘어놓고(문서 기준 px), 아래로 스크롤할 때 다음 상태가
+     시작되는 위치(limit)를 넘으려면 지금 상태가 충분히 보였어야 한다:
+       - 기본: 지금 상태가 시작된 뒤 GATE_MS 가 지났을 것
+       - 장면이 gate: { ms, gesture: true } 를 주면(S00): 그 시간 + 새로 휠을 굴리거나 화면을 쓸었을 것
+         (한 번 굴리기 · 한 번 쓸기 = 상태 하나. 관성으로 이어지는 스크롤은 다음 상태로 넘기지 않는다)
+     아직이면 다음 상태 바로 앞에서 멈춘다. 휠 · 손가락 움직임은 미리 막고(preventDefault),
+     관성 스크롤은 위치를 되돌린 뒤 잠깐 스크롤을 멈춰 끊는다.
+     위로 스크롤할 때, 버튼 · 슬라이더로 이동할 때(Story.scrollToScene/Progress), Home · End 키,
+     스크롤 막대 끌기, 새로고침 뒤 위치 복원은 막지 않는다. */
   var GATE_MS = 650;
-  var gate = { ys: [], idx: -1, at: 0, freeUntil: 0, lastY: 0 };
+  var gate = { pts: [], idx: -1, at: 0, freeUntil: 0, user: false, gestureAt: 0, lastWheel: 0, dragging: false, touchY: null, lastTouch: false };
 
   function buildGate() {
-    var ys = [];
+    var pts = [];
     scenes.forEach(function (s) {
       if (!s.rest) return;
       var top = s.el.getBoundingClientRect().top + window.scrollY;
-      s.rest.forEach(function (v) { ys.push(Math.round(top + v)); });
+      var total = Math.max(0, s.el.offsetHeight - viewH() - s.lead - s.tail);
+      var g = s.api.gate || {};
+      var bounds = (s.api.steps && !s.api.snaps) ? s.api.steps.map(function (v) { return s.lead + v * total; }) : null;
+      s.rest.forEach(function (v, i) {
+        var limit = i === 0 ? s.lead * 0.5                     // 장면이 나타나는 위치 (전환 구간 가운데)
+          : bounds ? bounds[i - 1] : (s.rest[i - 1] + v) / 2;  // 다음 상태가 시작되는 위치
+        pts.push({ limit: Math.round(top + limit), ms: g.ms || GATE_MS, gesture: !!g.gesture });
+      });
     });
-    ys.sort(function (a, b) { return a - b; });
-    gate.ys = ys;
+    pts.sort(function (a, b) { return a.limit - b.limit; });
+    gate.pts = pts;
     syncGate();
   }
 
-  /* 지금 위치까지 지나온 지점 (위로 갔거나 버튼으로 이동한 뒤 다시 맞춘다) */
+  /* 지금 위치의 상태로 맞춘다 (위로 갔거나 버튼으로 이동한 뒤) */
   function syncGate() {
     var y = window.scrollY, i = -1;
-    while (i + 1 < gate.ys.length && gate.ys[i + 1] <= y + 2) i++;
+    while (i + 1 < gate.pts.length && gate.pts[i + 1].limit <= y) i++;
     gate.idx = i;
-    gate.at = 0;
-    gate.lastY = y;
+    gate.at = -1e9;                                         // 이미 다 보인 것으로 친다
+  }
+
+  function isFree(now) { return !gate.user || gate.dragging || now < gate.freeUntil || util.reducedMotion; }
+
+  /* 지금 상태가 충분히 보였는가 */
+  function canAdvance(now) {
+    var cur = gate.pts[gate.idx];
+    if (!cur) return true;
+    if (now - gate.at < cur.ms) return false;
+    return !cur.gesture || gate.gestureAt > gate.at + cur.ms * 0.5;   // 상태가 거의 다 나타난 뒤 새로 시작한 동작
+  }
+
+  /* 다음 상태가 시작되기 직전 위치 (아래로 갈 수 있는 끝) */
+  function stopY() {
+    var next = gate.pts[gate.idx + 1];
+    return next ? next.limit - 2 : Infinity;
   }
 
   function onGateScroll() {
-    if (!gate.ys.length || util.reducedMotion) return;
+    if (!gate.pts.length) return;
     var now = performance.now(), y = window.scrollY;
-    // 버튼 · 슬라이더 이동, 새로고침 뒤 위치 복원, Home/End 키처럼 한 번에 크게 뛰는 이동은 막지 않는다
-    if (now < gate.freeUntil || Math.abs(y - gate.lastY) > window.innerHeight * 1.5) { syncGate(); return; }
-    if (y < gate.lastY - 1) {                         // 위로: 막지 않는다
-      if (gate.idx >= 0 && y < gate.ys[gate.idx] - 2) syncGate();
-      gate.lastY = y;
-      return;
-    }
-    gate.lastY = y;
-    var next = gate.ys[gate.idx + 1];
-    if (next == null || y < next) return;
-    if (now - gate.at < GATE_MS) {                     // 앞 상태 전환 중: 다음 지점에서 멈춘다
-      hold(next);
-      return;
-    }
+    if (isFree(now)) { syncGate(); return; }
+    if (gate.idx >= 0 && y < gate.pts[gate.idx].limit) { syncGate(); return; }   // 위로 돌아감
+    var next = gate.pts[gate.idx + 1];
+    if (!next || y < next.limit) return;
+    if (!canAdvance(now)) { hold(stopY()); return; }
     gate.idx++;
     gate.at = now;
-    var after = gate.ys[gate.idx + 1];
-    if (after != null && y > after) hold(gate.ys[gate.idx]);   // 한 번에 여러 지점을 지나쳤다면 이 지점으로
+    var after = gate.pts[gate.idx + 1];
+    if (after && y >= after.limit) hold(after.limit - 2);   // 한 번에 여러 상태를 지나쳤다면 이 상태로
   }
 
   function hold(y) {
     window.scrollTo({ top: y, behavior: 'auto' });
-    gate.lastY = y;
+    if (gate.lastTouch) {                                   // 손가락을 뗀 뒤 이어지는 관성 스크롤을 끊는다
+      var html = document.documentElement;
+      html.style.overflow = 'hidden';
+      setTimeout(function () { html.style.overflow = ''; }, 60);
+    }
   }
+
+  /* 사용자의 입력 */
+  function onWheel(e) {
+    var now = performance.now();
+    gate.user = true;
+    gate.lastTouch = false;
+    if (now - gate.lastWheel > 220) gate.gestureAt = now;   // 잠깐 멈췄다 다시 굴리면 새 동작
+    gate.lastWheel = now;
+    if (e.deltaY <= 0 || isFree(now) || !gate.pts.length) return;
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewH() : 1);
+    var y = window.scrollY;
+    if (gate.idx >= 0 && y < gate.pts[gate.idx].limit) syncGate();
+    var next = gate.pts[gate.idx + 1];
+    if (next && y + dy >= next.limit && !canAdvance(now)) {
+      e.preventDefault();
+      if (y < stopY()) window.scrollTo({ top: stopY(), behavior: 'auto' });
+    }
+  }
+  function onTouchStart(e) {
+    gate.user = true;
+    gate.lastTouch = true;
+    gate.gestureAt = performance.now();
+    gate.touchY = e.touches[0] ? e.touches[0].clientY : null;
+  }
+  function onTouchMove(e) {
+    var t = e.touches[0];
+    if (!t || gate.touchY == null) return;
+    var up = t.clientY < gate.touchY;                       // 손가락이 위로 = 아래로 스크롤
+    gate.touchY = t.clientY;
+    var now = performance.now();
+    if (!up || isFree(now) || !gate.pts.length) return;
+    var next = gate.pts[gate.idx + 1];
+    if (next && window.scrollY >= stopY() - 1 && !canAdvance(now) && e.cancelable) e.preventDefault();
+  }
+  function onKey(e) {
+    gate.user = true;
+    gate.lastTouch = false;
+    gate.gestureAt = performance.now();
+    if (e.key === 'End' || e.key === 'Home') freeScroll(1500);
+  }
+  function onMouseDown(e) {                                 // 스크롤 막대를 끄는 동안은 막지 않는다
+    gate.user = true;
+    if (e.clientX >= document.documentElement.clientWidth) gate.dragging = true;
+  }
+  function onMouseUp() { if (gate.dragging) { gate.dragging = false; syncGate(); } }
 
   /* 버튼 · 슬라이더로 이동할 때는 잠시 막지 않는다 */
   function freeScroll(ms) { gate.freeUntil = performance.now() + (ms || 1200); }
@@ -290,6 +357,7 @@
 
   function tick(now) {
     ticking = false;
+    onGateScroll();                                         // 상태를 정하기 전에 멈춤 위치부터 확인한다
     var dt = lastTime ? Math.min((now - lastTime) / 16.67, 4) : 1;
     lastTime = now;
     var k = util.reducedMotion ? 1 : 1 - Math.pow(1 - SMOOTH, dt);
@@ -395,6 +463,12 @@
       scenes.forEach(function (s) { if (s.api.visible) io.observe(s.el); });
     }
     window.addEventListener('scroll', function () { onGateScroll(); requestTick(); }, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('resize', onResize);
     onResize();
   }
