@@ -154,10 +154,10 @@
      lead: 나타나는 크로스페이드 구간, tail: 다음 장면이 겹쳐 오는 구간 (px) — 둘 다 진행률에서 뺀다 */
   function progressOf(el, lead, tail) {
     lead = lead || 0; tail = tail || 0;
-    var rect = el.getBoundingClientRect();
+    var top = el.getBoundingClientRect().top + Math.max(0, window.scrollY - gate.cap);   // 멈춤 위치 너머는 계산하지 않는다
     var total = el.offsetHeight - viewH() - lead - tail;
-    if (total <= 0) return rect.top <= -lead ? 1 : 0;
-    return util.clamp((-rect.top - lead) / total, 0, 1);
+    if (total <= 0) return top <= -lead ? 1 : 0;
+    return util.clamp((-top - lead) / total, 0, 1);
   }
 
   /* 장면 안의 진행률 p 위치로 바로 스크롤 (연동형 장면의 슬라이더용) */
@@ -234,7 +234,7 @@
   var GATE_AFTER = 100;     // 문장이 다 나타난 뒤 다음 상태로 넘어가기 전 쉬는 시간
   var GATE_MIN = 120;       // 상태가 바뀐 직후 문장 모션이 시작되기를 기다리는 시간
   var GATE_MAX = 4000;      // 끝을 못 받아도 이 시간이 지나면 넘어간다
-  var gate = { pts: [], idx: -1, at: 0, freeUntil: 0, user: false, dragging: false, touchY: null, lastTouch: false };
+  var gate = { pts: [], idx: -1, at: 0, cap: Infinity, freeUntil: 0, user: false, dragging: false, touchY: null, lastTouch: false };
 
   function buildGate() {
     var pts = [];
@@ -303,11 +303,13 @@
   function onGateScroll() {
     if (!gate.pts.length) return;
     var now = performance.now(), y = window.scrollY;
-    if (isFree(now)) { syncGate(); return; }
+    if (y <= gate.cap) gate.cap = Infinity;
+    if (isFree(now)) { gate.cap = Infinity; syncGate(); return; }
     if (gate.idx >= 0 && y < gate.pts[gate.idx].limit) { syncGate(); return; }   // 위로 돌아감
     var next = gate.pts[gate.idx + 1];
     if (!next || y < next.limit) return;
     if (!canAdvance(now)) { hold(stopY()); return; }
+    gate.cap = Infinity;
     gate.idx++;
     gate.at = now;
     var after = gate.pts[gate.idx + 1];
@@ -315,6 +317,7 @@
   }
 
   function hold(y) {
+    gate.cap = y;                                           // 스크롤이 실제로 되돌아오기 전에도 장면은 이 위치로 계산
     window.scrollTo({ top: y, behavior: 'auto' });
     if (gate.lastTouch) {                                   // 손가락을 뗀 뒤 이어지는 관성 스크롤을 끊는다
       var html = document.documentElement;
@@ -381,8 +384,10 @@
     var vh = window.innerHeight;
     var moving = false;
 
+    var over = Math.max(0, window.scrollY - gate.cap);        // 멈춤 위치를 넘어 관성으로 밀려간 만큼은 없던 것으로
     scenes.forEach(function (s) {
-      var rect = s.el.getBoundingClientRect();
+      var r = s.el.getBoundingClientRect();
+      var rect = { top: r.top + over, bottom: r.bottom + over, height: r.height };
       // 장면 전환: 겹치는 구간의 가운데를 지나면 앞 장면 → 이 장면 (화면 밖 장면도 갱신해 값이 남지 않게)
       if (s.lead) {
         var shown = -rect.top >= s.lead * 0.5;
