@@ -28,6 +28,7 @@
          update: function (progress) { … },    // (연동형) 매 프레임 호출
          resize: function () { … },            // (선택) 화면 크기 변경 시
          snaps: [0, 0.1, …],                   // (선택) 터치 화면 멈춤 지점 (기본: 상태마다 한가운데)
+         holds: [0.3, …],                      // (선택) 빠른 스크롤에서 잠깐 머물 곳 (스크롤 연동 장면)
          visible: function (on) { … }          // (선택) 화면에 보이기 시작 · 벗어남
        };
      });
@@ -244,6 +245,7 @@
       // 멈추는 곳: 장면이 나타날 때, 그리고 문장이 바뀌는 단계마다 (작은 모션 · 버튼 · 지도 표시는 끊지 않는다)
       var lims = [s.lead * 0.5].concat(s.api.steps ? s.api.steps.map(px)
         : s.rest.slice(1).map(function (v, i) { return (s.rest[i] + v) / 2; }));
+      (s.api.holds || []).forEach(function (v) { lims.push(px(v)); });   // 스크롤 연동 장면이 정한 쉼표
       lims.forEach(function (v) { pts.push({ limit: Math.round(top + v), scene: s }); });
     });
     pts.sort(function (a, b) { return a.limit - b.limit; });
