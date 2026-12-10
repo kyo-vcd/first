@@ -8,17 +8,17 @@
   <meta name="theme-color" content="#121212">
 
   <!-- 공통 스타일 -->
-  <link rel="stylesheet" href="css/style.css?v=202612040418">
+  <link rel="stylesheet" href="css/style.css?v=202612102036">
   <!-- 장면별 스타일: 장면을 추가하면 여기에 한 줄 추가 -->
-  <link rel="stylesheet" href="css/scenes/s00.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s01.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s02.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s03.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s04.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s05.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s06.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s07.css?v=202612040418">
-  <link rel="stylesheet" href="css/scenes/s08.css?v=202612040418">
+  <link rel="stylesheet" href="css/scenes/s00.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s01.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s02.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s03.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s04.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s05.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s06.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s07.css?v=202612102036">
+  <link rel="stylesheet" href="css/scenes/s08.css?v=202612102036">
 
 </head>
 <body>
@@ -51,31 +51,20 @@
   <main class="story">
 
     <!-- =========================================================
-         SCENE 00 — 온기의 불씨 (도입)
+         SCENE 00 — 생명선 (도입)
          부모: .scene-00  >  .sticky-screen
-         자식: .s00-coin (동전 · 동심원) / .s00-line (문장) / .s00-wire (철조망) / .s00-start (시작하기 → SCENE 01)
+         자식: .s00-ekg (심전도) / .s00-hr (HR 라벨) / .s00-line (문장) / .s00-start (시작하기 → SCENE 01)
          ========================================================= -->
-    <section class="scene scene-00" id="scene-00" data-scene="s00" data-no="00" data-title="온기의 불씨" aria-labelledby="s00-heading">
+    <section class="scene scene-00" id="scene-00" data-scene="s00" data-no="00" data-title="생명선" aria-labelledby="s00-heading">
       <div class="sticky-screen">
-        <canvas class="s00-dust" aria-hidden="true"></canvas>
-        <div class="s00-glow" aria-hidden="true"></div>
+        <canvas class="s00-ekg" aria-hidden="true"></canvas>
+        <p class="s00-hr mono" aria-hidden="true">HR ---</p>
 
-        <div class="s00-coin" aria-hidden="true">
-          <span class="s00-ring s00-ring--1"></span>
-          <span class="s00-ring s00-ring--2"></span>
-          <span class="s00-ring s00-ring--3"></span>
-          <img src="images/s01/coin_gold_1.webp" alt="">
-        </div>
+        <h1 class="s00-line s00-line--1" id="s00-heading">포화가 쏟아지는 전장 한가운데,<br><span class="s00-gold">불이 꺼지지 않는 병원</span>이 있습니다.</h1>
+        <p class="s00-line s00-line--2">그곳의 수술실과 응급실이 멈추지 않도록<br>국경을 넘어 닿는 <span class="s00-gold">생명의 자원</span>.</p>
+        <p class="s00-line s00-line--3">전장의 병원으로 향하는 <span class="s00-gold">생명선</span>,<br>그 끝에서 마주할 <em>현실</em>을 확인해 보세요</p>
 
-        <h1 class="s00-line s00-line--1" id="s00-heading">분쟁 지역의 아이들을 위해<br>우리가 할 수 있는 가장 작은 일</h1>
-        <p class="s00-line s00-line--2">작은 <span class="s00-gold">동전 하나</span></p>
-        <p class="s00-line s00-line--3">당신의 작은 마음이<br>국경을 넘어 <em>전장</em>으로 향합니다</p>
-
-
-        <div class="s00-wire" aria-hidden="true"></div>
         <button class="scene-btn s00-start" type="button">시작하기</button>
-
-        <p class="s00-hint mono" aria-hidden="true">SCROLL ↓</p>
       </div>
     </section>
 
@@ -521,16 +510,16 @@
 
 
   <!-- 공통 스크립트: 스크롤 진행률 계산과 장면 관리 -->
-  <script src="js/script.js?v=202612040418"></script>
+  <script src="js/script.js?v=202612102036"></script>
   <!-- 장면별 스크립트: 장면을 추가하면 여기에 한 줄 추가 -->
-  <script src="js/scenes/s00.js?v=202612040418"></script>
-  <script src="js/scenes/s01.js?v=202612040418"></script>
-  <script src="js/scenes/s02.js?v=202612040418"></script>
-  <script src="js/scenes/s03.js?v=202612040418"></script>
-  <script src="js/scenes/s04.js?v=202612040418"></script>
-  <script src="js/scenes/s05.js?v=202612040418"></script>
-  <script src="js/scenes/s06.js?v=202612040418"></script>
-  <script src="js/scenes/s07.js?v=202612040418"></script>
-  <script src="js/scenes/s08.js?v=202612040418"></script>
+  <script src="js/scenes/s00.js?v=202612102036"></script>
+  <script src="js/scenes/s01.js?v=202612102036"></script>
+  <script src="js/scenes/s02.js?v=202612102036"></script>
+  <script src="js/scenes/s03.js?v=202612102036"></script>
+  <script src="js/scenes/s04.js?v=202612102036"></script>
+  <script src="js/scenes/s05.js?v=202612102036"></script>
+  <script src="js/scenes/s06.js?v=202612102036"></script>
+  <script src="js/scenes/s07.js?v=202612102036"></script>
+  <script src="js/scenes/s08.js?v=202612102036"></script>
 </body>
 </html>

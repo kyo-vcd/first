@@ -1,121 +1,66 @@
 /* =========================================================
-   SCENE 00 — 온기의 불씨 (도입)
+   SCENE 00 — 생명선 (도입)
    방식: 상태 단계형 + 클릭(시작하기)
    부모 영역 : .scene-00          고정 화면 : .scene-00 > .sticky-screen
-   상태      : 0 동전 하나 → is-step-1 첫 문장 → is-step-2 "작은 동전 하나." → is-step-3 국경 · 시작하기
+   상태      : 0 붉은 점 · 대기선 · HR --- → is-step-1 심전도로 바뀌며 아래로, 첫 문구
+               → is-step-2 두 번째 문구로 교체 → is-step-3 세 번째 문구 · 시작하기
                시작하기 클릭 → 바로 SCENE 01로 이동
    ========================================================= */
 
-.scene-00 {
-  --scene-length: 215vh;
-  --coin-y: 49%;                 /* 동전 중심 높이 */
-  --t: 0.8s;
-}
+.scene-00 { --scene-length: 215vh; }
 @media (pointer: coarse) { .scene-00 { --scene-length: 300vh; } }
 
-.scene-00 .sticky-screen::after { display: none; }   /* 공통 바닥 대신 붉은 기운 */
+.scene-00 .sticky-screen::after { display: none; }
 
-/* 금빛 먼지 */
-.s00-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* 심전도 (canvas, js/scenes/s00.js) */
+.s00-ekg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-/* 아래에서 피어오르는 붉은 기운 (국경 이후) */
-.s00-glow {
+/* HR 라벨: 대기 상태에서만 */
+.s00-hr {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 38%;
-  background: radial-gradient(90% 100% at 50% 100%, rgba(150, 22, 18, 0.55), rgba(110, 16, 12, 0.18) 55%, transparent 80%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1.2s ease;
+  right: 9%;
+  top: 46.5%;
+  margin: 0;
+  font-size: clamp(11px, 0.95vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: rgba(190, 40, 36, 0.8);
+  transition: opacity 0.6s ease;
 }
-.is-step-3 .s00-glow { opacity: 1; transition-delay: 0.4s; }
-
-/* ---------- 동전 · 동심원 ---------- */
-.s00-coin {
-  position: absolute;
-  left: 50%;
-  top: var(--coin-y);
-  width: clamp(44px, 3.4vw, 66px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  transition: top 1.1s var(--ease), transform 0.9s cubic-bezier(0.6, 0, 0.8, 0.4);
-}
-.is-step-1 .s00-coin { top: 29%; }
-.s00-coin img { position: relative; z-index: 2; display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(255, 190, 80, 0.55)); }
-.s00-coin::before {                                       /* 동전 둘레의 금빛 안개 */
-  content: "";
-  position: absolute;
-  inset: -420%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(214, 160, 60, 0.42), rgba(170, 120, 40, 0.16) 45%, transparent);
-  animation: s00-breathe 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-.s00-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--r) * 100%);
-  aspect-ratio: 1;
-  border: 1.5px solid rgba(230, 190, 110, 0.55);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  animation: s00-pulse 3.6s ease-in-out infinite;
-  filter: url(#fx-rough);
-  pointer-events: none;
-}
-.s00-ring--1 { --r: 1.75; border-color: rgba(240, 200, 120, 0.75); }
-.s00-ring--2 { --r: 2.75; animation-delay: -1.2s; }
-.s00-ring--3 { --r: 3.9; border-color: rgba(230, 190, 110, 0.3); animation-delay: -2.4s; }
-@keyframes s00-pulse { 50% { transform: translate(-50%, -50%) scale(1.08); opacity: 0.55; } }
-@keyframes s00-breathe { 50% { transform: scale(1.1); opacity: 0.8; } }
+.is-step-1 .s00-hr { opacity: 0; }
 
 /* ---------- 문장 ---------- */
 .s00-line {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: 54%;
+  top: 47%;
   margin: 0;
   text-align: center;
-  font-size: clamp(24px, 2.9vw, 56px);
+  font-size: clamp(24px, 2.6vw, 52px);
   font-weight: 900;
-  line-height: 1.5;
+  line-height: 1.6;
   letter-spacing: -0.01em;
   color: var(--fg);
   text-shadow: 2px 3px 0 var(--red-deep);
   filter: url(#fx-grain);
   word-break: keep-all;
   opacity: 0;
-  transform: translateY(-50%) translateY(26px);
+  transform: translateY(-50%) translateY(18px);
   transition: opacity 0.7s ease, transform 0.9s var(--ease);
   pointer-events: none;
 }
 .s00-line em { font-style: normal; color: var(--red); }
-.s00-gold { color: #f0a63a; text-shadow: 2px 3px 0 #5a3008, 0 0 18px rgba(255, 170, 60, 0.55); }
-.s00-line--2 { text-shadow: 2px 3px 0 var(--red-deep), 0 0 22px rgba(255, 170, 60, 0.25); }
+.s00-gold { color: #f0a63a; text-shadow: 2px 3px 0 #5a3008, 0 0 18px rgba(255, 170, 60, 0.45); }
 
-/* 지나간 문장: 위로 밀려 올라가며 작아지다 사라진다 */
-.is-step-1 .s00-line--1 { opacity: 1; transform: translateY(-50%); transition-delay: 0.4s; }
-.is-step-2 .s00-line--1 { opacity: 0; transform: translateY(-50%) translateY(-14vh) scale(0.42); transition-delay: 0s; }
+/* 지나간 문장은 제자리에서 사라진다 */
+.is-step-1 .s00-line--1 { opacity: 1; transform: translateY(-50%); transition-delay: 0.6s; }
+.is-step-2 .s00-line--1 { opacity: 0; transform: translateY(-50%); transition-delay: 0s; }
 .is-step-2 .s00-line--2 { opacity: 1; transform: translateY(-50%); transition-delay: 0.5s; }
-.is-step-3 .s00-line--2 { opacity: 0; transform: translateY(-50%) translateY(-14vh) scale(0.42); transition-delay: 0s; }
+.is-step-3 .s00-line--2 { opacity: 0; transform: translateY(-50%); transition-delay: 0s; }
 .is-step-3 .s00-line--3 { opacity: 1; transform: translateY(-50%); transition-delay: 0.5s; }
 
-/* ---------- 국경: 철조망 · 시작하기 ---------- */
-.s00-wire {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 69%;
-  height: clamp(48px, 4.5vw, 86px);
-  margin-top: calc(clamp(48px, 4.5vw, 86px) * -0.22);   /* 철사가 그림 위에서 22% 높이에 있다 (아래는 핏자국) */
-  background: url("../../images/s00/wire.webp") left center / auto 100% repeat-x;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1.3s var(--ease), opacity 0.6s ease;
-}
-.is-step-3 .s00-wire { clip-path: inset(0 0 0 0); transition-delay: 0.7s, 0s; }
-
+/* ---------- 시작하기 ---------- */
 .s00-start {
   position: absolute;
   left: 50%;
@@ -129,30 +74,10 @@
   visibility: hidden;
   transition: opacity 0.5s ease, transform 0.6s var(--ease), visibility 0s 0.6s;
 }
-.is-step-3 .s00-start { opacity: 1; visibility: visible; transform: translate(-50%, -50%) rotate(-1deg); transition-delay: 1.4s, 1.4s, 0s; }
+.is-step-3 .s00-start { opacity: 1; visibility: visible; transform: translate(-50%, -50%) rotate(-1deg); transition-delay: 1.2s, 1.2s, 0s; }
 .s00-start:active { transform: translate(-50%, -50%) rotate(-1deg) scale(0.95); }
 
-/* ---------- 스크롤 안내 ---------- */
-.s00-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(9% + var(--toolbar));
-  margin: 0;
-  text-align: center;
-  font-size: clamp(11px, 0.85vw, 15px);
-  letter-spacing: 0.35em;
-  color: rgba(185, 172, 158, 0.55);
-  transition: opacity 0.5s ease;
-  animation: s00-hint 2.4s ease-in-out infinite;
-}
-@keyframes s00-hint { 50% { opacity: 0.45; } }
-.is-step-3 .s00-hint { opacity: 0 !important; animation: none; }
-
 @media (max-width: 640px) {
-  .s00-line { font-size: 22px; }
-  .s00-wire { top: 68%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .s00-ring, .s00-coin::before, .s00-hint { animation: none !important; }
+  .s00-line { font-size: 21px; top: 42%; }
+  .s00-hr { right: 6%; }
 }
