@@ -5,7 +5,7 @@
    부모 영역 : .scene-00          고정 화면 : .sticky-screen
    변경 대상 : .s00-ekg (심전도 canvas), .s00-hr, .s00-line (문장), .s00-start
    실행 조건
-     step 0          화면 가운데 붉은 점 · 왼쪽 대기선 · HR ---
+     step 0          붉은 발광 점이 수평 대기선을 따라 좌에서 우로 · HR ---
      step 1 (0.22~)  대기선이 심전도로 바뀌며 아래로 내려가 깜빡이고, 첫 문구
      step 2 (0.50~)  두 번째 문구로 교체
      step 3 (0.78~)  세 번째 문구 · 시작하기
@@ -72,15 +72,13 @@
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       amp += (target.amp - amp) * Math.min(1, dt * 1.6);
       base += (target.base - base) * Math.min(1, dt * 2.2);
-      if (target.amp > 0) {
-        clock += dt;
-        var from = head;
-        head += speed * dt;
-        if (head >= W) { write(from, W); head -= W; from = 0; }
-        write(from, head);
-        var b = Math.floor(head / spacing + 0.64);
-        if (b !== lastBeat) { lastBeat = b; pulse = 1; }
-      }
+      clock += dt;
+      var from = head;
+      head += speed * dt;
+      if (head >= W) { write(from, W); head -= W; from = 0; }
+      write(from, head);
+      var b = Math.floor(head / spacing + 0.64);
+      if (b !== lastBeat) { lastBeat = b; if (target.amp > 0) pulse = 1; }
       pulse *= Math.exp(-dt * 3.2);
       draw();
     }
@@ -103,7 +101,7 @@
           var age = (clock - ts[i]) / period;
           var bi = Math.min(BANDS - 1, Math.floor(Math.max(0, age) * BANDS));
           var x = i * STEP;
-          if (bi === band && (target.amp === 0 || x <= head + STEP || x > head + 8)) {
+          if (bi === band && (x <= head + STEP || x > head + 8)) {
             var y = by - ys[i] * A;
             if (!open) { ctx.moveTo(x - (i ? STEP : 0), by - (i ? ys[i - 1] : ys[i]) * A); open = true; }
             ctx.lineTo(x, y);

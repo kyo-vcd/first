@@ -2,7 +2,7 @@
    SCENE 00 — 생명선 (도입)
    방식: 상태 단계형 + 클릭(시작하기)
    부모 영역 : .scene-00          고정 화면 : .scene-00 > .sticky-screen
-   상태      : 0 붉은 점 · 대기선 · HR --- → is-step-1 심전도로 바뀌며 아래로, 첫 문구
+   상태      : 0 대기선을 따라 움직이는 붉은 점 · HR --- → is-step-1 심전도로 바뀌며 아래로, 첫 문구
                → is-step-2 두 번째 문구로 교체 → is-step-3 세 번째 문구 · 시작하기
                시작하기 클릭 → 바로 SCENE 01로 이동
    ========================================================= */
@@ -34,7 +34,7 @@
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: 47%;
+  top: 42%;
   margin: 0;
   text-align: center;
   font-size: clamp(24px, 2.6vw, 52px);
@@ -78,6 +78,6 @@
 .s00-start:active { transform: translate(-50%, -50%) rotate(-1deg) scale(0.95); }
 
 @media (max-width: 640px) {
-  .s00-line { font-size: 21px; top: 42%; }
+  .s00-line { font-size: 21px; top: 37%; }
   .s00-hr { right: 6%; }
 }
